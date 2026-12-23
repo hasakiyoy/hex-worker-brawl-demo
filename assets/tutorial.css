@@ -1,0 +1,71 @@
+#shiftSchool, #lessonOverlay {color:#f4f6ff;--lime:#dcff56;--ink:#171932;--edge:#59648c}
+#shiftSchool {margin:auto;position:fixed;inset:0;width:min(600px,94vw);max-height:93vh;max-height:93dvh;padding:0;overflow:hidden;background:#191d32;border:1px solid var(--edge);border-radius:20px;box-shadow:0 18px 90px #020516d9;text-align:left}
+#shiftSchool[open]{display:flex;flex-direction:column}
+#shiftSchool::backdrop{background:#050617cb;backdrop-filter:blur(5px)}
+#shiftSchool .schoolHead,#shiftSchool .schoolFoot,#lessonOverlay .coachTop,#lessonOverlay footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+#shiftSchool .schoolHead,#shiftSchool .schoolFoot{padding:15px 22px;background:linear-gradient(105deg,#2a3251,#232440)}
+#shiftSchool .schoolHead span,#lessonOverlay .coachTop b{color:var(--lime);font-size:12px;letter-spacing:1.5px;font-weight:900}
+#shiftSchool h2{font-size:24px;margin-top:3px;line-height:1.22}
+#shiftSchool h3{font-size:17px;line-height:1.32;margin:0}
+#shiftSchool button,#lessonOverlay button{font:inherit;font-size:14px;font-weight:800;color:#f4f5ff;background:#323757;border:1px solid #626b94;border-radius:10px;padding:10px 15px;line-height:1.3;cursor:pointer;min-height:40px;width:auto}
+#shiftSchool button:hover,#lessonOverlay button:hover{border-color:var(--lime);filter:brightness(1.1)}
+#shiftSchool button.go,#lessonOverlay button[data-next]{color:#171932;background:var(--lime);border-color:var(--lime)}
+#shiftSchool button[data-close]{padding:7px;width:40px}
+#shiftSchool .schoolFoot button{flex:1}
+#shiftSchool .schoolFoot .go{flex:1.6}
+#shiftSchool .schoolBody{display:grid;gap:14px;overflow:auto;padding:18px 22px;overscroll-behavior:contain}
+#shiftSchool p,#shiftSchool dd,#lessonOverlay p{margin:0;font-size:15px;line-height:1.56;color:#e4e9ff}
+#shiftSchool dl{display:grid;gap:7px;padding:13px 15px;border-radius:12px;background:#101428}
+#shiftSchool dl div{display:grid;grid-template-columns:5em 1fr;gap:6px}
+#shiftSchool dt{color:#6af0bb;font-weight:900;line-height:1.5}
+#shiftSchool dl div:nth-child(2) dt{color:#8bceff}
+#shiftSchool dl div:nth-child(3) dt{color:#d1adff}
+#shiftSchool .lessonCombo{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:stretch}
+#shiftSchool article{border-radius:12px;overflow:hidden;background:#101428;border:1px solid #646b94}
+#shiftSchool .lessonCombo>i{align-self:center;color:#ffe68c;font:900 20px sans-serif}
+#shiftSchool article h3{margin:9px 12px 3px;color:#fafffc;font-size:16px}
+#shiftSchool article p{margin:0 12px 12px;font-size:14px}
+#shiftSchool .lessonArt{position:relative;aspect-ratio:16/9;overflow:hidden}
+#shiftSchool .lessonArt>:is(img,.comicPanel){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;max-width:none;max-height:none;margin:0;transform:none}
+#shiftSchool .lessonArt b{position:absolute;top:5px;left:5px;text-align:center;border:2px solid #171932;padding:1px 7px;font-size:18px;font-weight:1000;background:#ffda72;color:#151629;border-radius:6px}
+#shiftSchool .schoolResult{background:#193735;border:1px solid #407961;border-radius:14px;padding:14px}
+#shiftSchool .schoolResult b{display:block;margin-bottom:5px;color:#abffcf}
+#shiftSchool .schoolModes{display:grid;gap:10px}
+#shiftSchool .schoolModes button{display:grid;text-align:left;align-items:center;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 18px;background:linear-gradient(100deg,#344460,#1c263f);border-color:#6985ab}
+#shiftSchool .schoolModes button+button{background:linear-gradient(100deg,#522c46,#2b2039);border-color:#a25976}
+#shiftSchool .schoolModes b{font-size:18px;color:var(--lime)}
+#shiftSchool .schoolModes button+button b{color:#ffbf99}
+#shiftSchool .schoolModes span{font-weight:500;color:#e0e4ff}
+#shiftSchool .schoolModes i{font:900 22px sans-serif;grid-area:1/2/3}
+#lessonOverlay{position:fixed;inset:0;z-index:100000;pointer-events:none;text-align:left}
+#lessonOverlay .lessonRing{position:absolute;border:3px solid var(--lime);border-radius:13px;box-shadow:0 0 0 2px #13132c,0 0 18px #d1ff537a,0 0 0 150vmax #06071ba6}
+#lessonOverlay aside{position:absolute;box-sizing:border-box;width:min(342px,100vw - 18px);padding:12px 16px;pointer-events:auto;border-radius:15px;border:1px solid #98a3cb;background:linear-gradient(120deg,#292f50,#181c31);box-shadow:0 12px 36px #020519aa;overflow:auto;overscroll-behavior:contain}
+#lessonOverlay aside:before{content:"";position:absolute;bottom:0;left:var(--marker);transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--lime)}
+#lessonOverlay aside.below:before{top:0;bottom:auto;border-color:var(--lime) transparent transparent}
+#lessonOverlay strong{font-size:19px;line-height:1.35;display:block;margin:5px 0}
+#lessonOverlay footer{margin-top:7px}
+#lessonOverlay button{font-size:13px;min-height:32px;padding:6px 10px}
+#lessonOverlay button:is([data-exit],[data-jump]){color:#c7d0eb;background:none;border:none;font-weight:600;padding:4px}
+#lessonOverlay [data-jump]{margin-left:auto}
+#lessonOverlay [hidden],body.inLesson :is(#fastTip,#moActions,.battleSpeed,#props,#shuffle,#swap,#btnForgeCard,#autoPlay,#battleMore,#chatSwitch,#moMore,#mobileChat,#effects,#moSound,#moTopMenu,.myTalent,#moWallet>span){display:none!important}
+body.inLesson #handRow .card-item{transform:none!important;transition:none!important}
+body.inLesson #moWallet{max-width:100%;width:auto;flex:1}
+body.inLesson #moWallet .energy{display:inline-flex!important}
+body.inLesson .moTools{overflow:visible}
+body.inLesson .hand-buttons{margin-left:auto}
+body.inLesson #handRow:empty:after{content:"手牌已打完";color:#c7d0eb;margin:auto;font-weight:bold}
+html:lang(en) body.inLesson #handRow:empty:after{content:"No cards left"}
+@media(max-width:550px),(max-height:600px){
+ #shiftSchool .schoolHead,#shiftSchool .schoolFoot,#shiftSchool .schoolBody{padding:12px 14px}
+ #shiftSchool h2{font-size:21px}
+ #shiftSchool .schoolBody{gap:11px}
+ #shiftSchool p,#shiftSchool dd,#lessonOverlay p{font-size:14px}
+ #shiftSchool dl{padding:10px;font-size:14px}
+ #shiftSchool .lessonCombo{gap:5px}
+ #shiftSchool article p{margin:3px 8px 10px;font-size:13px}
+ #shiftSchool article h3{margin:7px 8px 0;font-size:15px}
+ #shiftSchool button{padding:9px 10px}
+ #lessonOverlay aside{padding:8px 12px}
+ #lessonOverlay strong{font-size:17px;margin:2px 0}
+ #lessonOverlay footer{margin-top:3px}
+}
