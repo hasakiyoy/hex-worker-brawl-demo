@@ -1,0 +1,66 @@
+/* Outlines stay inside the existing desk footprint. */
+#arenaView #field .pawn[data-seat].areaTarget>small,
+#arenaView #moFloor .moDesk.areaTarget {
+  outline: 2px solid #ffdc52;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px #372033, 0 0 11px #ffaf37b3;
+}
+#arenaView #field .pawn[data-seat].areaTarget>i {
+  filter: drop-shadow(0 -2px #ffdc52) drop-shadow(1px 2px 3px #ff9835);
+}
+#arenaView [data-area-focus] .target-tag,
+#arenaView .areaTarget:has(.areaBadge) :is(.deltaPop,.breakStamp,.impactNote) {display:none}
+#arenaView :is(#field,#moFloor) .areaBadge {
+  position:absolute; z-index:30; pointer-events:none;
+  left:50%; bottom:calc(32% + 6px); transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  font-size:clamp(12px,1vw,16px); font-weight:900; line-height:1.28;
+  white-space:nowrap; color:#fff3be; text-shadow:0 1px 1px #171328;
+}
+#arenaView .areaBadge b {
+  position:static; font:inherit;
+  padding:1px 6px; border-radius:5px; background:#15132af5;
+  border:1px solid currentColor; box-shadow:0 2px 0 #09091c; font-weight:inherit;
+}
+#arenaView :is(#field,#moFloor) .areaBadge.guard {color:#a2eeff}
+#arenaView :is(#field,#moFloor) .areaBadge.loss {color:#ffb8b4}
+#arenaView :is(#field,#moFloor) .areaBadge.delay {color:#ffdc76}
+#arenaView #moFloor .areaBadge {bottom:auto; transform:translate(-50%,-50%); font-size:11px; line-height:1.1}
+#arenaView :is(#field,#moFloor) .areaSummary, #playedInfo .areaSummary {
+  display:flex; flex-wrap:wrap; gap:2px 0; align-items:center; width:fit-content;
+  background:#1a203d; color:#fff9db; border-radius:5px; margin-top:2px;
+  font-size:clamp(12px,.92vw,16px); line-height:1.28; text-shadow:none;
+}
+#arenaView :is(#field,#moFloor) button.playedCard .areaSummary {order:8}
+.areaSummary b {white-space:nowrap; padding:2px 6px; font-weight:850}
+.areaSummary b:first-child {color:#ffdf69}
+.areaSummary b+b {border-left:1px solid #ffffff4d}
+#arenaView #moFloor .areaSummary {font-size:11px}
+#arenaView #moFloor .areaSummary b {padding:2px 4px}
+#arenaView #field .playedCard:has(.areaSummary) .playCopy {max-height:30cqh}
+#arenaView #field .playedCard:has(.areaSummary) .playTitle {font-size:1.15em}
+#arenaView #moFloor .playedCard:has(.areaSummary) .playCopy {max-height:none}
+#playedInfo .areaList {margin-block:6px; font-size:14px}
+#playedInfo .areaList>div {display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #ffffff30; padding:4px 0}
+#playedInfo .areaList strong {text-align:right; color:#a2eeff}
+#arenaView #moFloor .moDesk.areaTarget:has(.areaBadge) .moId {visibility:hidden}
+#arenaView #moFloor .moDesk .areaBadge {
+  top:calc(50% - 1px); flex-direction:row; justify-content:center;
+  background:#141633; border:1px solid currentColor; border-radius:4px;
+  width:max-content; max-width:100%; flex-wrap:wrap;
+}
+#arenaView #moFloor .areaBadge b {padding:1px 2px; border:0; box-shadow:none}
+#arenaView #moFloor .moDesk:has(.moStatus) .areaBadge {top:40%}
+#arenaView #field .areaSummary b {padding:2px 4px}
+#arenaView #moFloor .playedCard:has(.areaSummary) {width:96%}
+@media(max-width:365px) {
+  #arenaView #moFloor .areaSummary b {padding:1px 3px}
+  #arenaView #moFloor .playedCard:has(.areaSummary) .playArt {width:38px; height:43px; flex-basis:38px}
+  #arenaView #moFloor .areaBadge b {padding:0 1px}
+}
+
+@media(max-height:690px) {
+  #moFloor:has(.areaSummary) .team-0 .moTeamTitle {display:none}
+  #arenaView #moFloor button.playedCard:has(.areaSummary) .playCopy {gap:0}
+  #arenaView #moFloor button.playedCard:has(.areaSummary) .playRules {margin-block:0}
+}
