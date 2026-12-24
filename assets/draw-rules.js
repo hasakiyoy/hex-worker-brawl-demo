@@ -1,35 +1,61 @@
-// Integer weights within the cost/rarity bucket chosen by the game.
-const BASE = 12;
-export const FOCUS = {
-  power: { zh:'单攻和群攻', en:'Single & area attacks', test:c=>c.cat==='ATK'||c.cat==='AOE' },
-  fire:  { zh:'过牌', en:'Draw', test:c=>!!(c.draw||c.upDraw) },
-  team:  { zh:'护盾', en:'Shield', test:c=>!!(c.shield||c.upShield) },
-  clock: { zh:'控制', en:'Control', test:c=>c.cat==='CTRL' }
-};
+// The lobby and the actual draw use the same ordered rules. Weights are
+// relative to Free Draw within a cost/rarity bucket, not percentage points.
+const BASE = 12, HEAL = 4;
 // Includes healing from an upgrade or random choice, as in the codex.
 export function isHeal(c) {
   return !!(c.heal||c.upHeal||c.groupHeal||c.upGroupHeal||c.options?.includes('squad')||c.chaos||c.upChaos);
 }
-export function weight(c,style) {
-  if (isHeal(c)) return style==='team'||style==='clock' ? 3 : 4;
-  return FOCUS[style]?.test(c) ? 18 : BASE;
+const types = {
+  attack: {zh:'单攻与群攻', en:'Attacks', test:c=>c.cat==='ATK'||c.cat==='AOE'},
+  single: {zh:'单攻', en:'Single-target', test:c=>c.cat==='ATK'},
+  area: {zh:'群攻', en:'Area attacks', test:c=>c.cat==='AOE'},
+  draw: {zh:'抽牌', en:'Draw', test:c=>!!(c.draw||c.upDraw)},
+  shield: {zh:'护盾', en:'Shield', test:c=>!!(c.shield||c.upShield)},
+  control: {zh:'控制', en:'Control', test:c=>c.cat==='CTRL'},
+  heal: {zh:'治疗', en:'Healing', test:isHeal}
+};
+function style(up, ...down) {
+  return {...types[up], up, down, bonus:50, penalty:25};
 }
-export function preview(style,cards) {
-  const focus = FOCUS[style];
-  if (!focus) return null;
+export const FOCUS = {
+  power: style('attack','shield','heal'),
+  fire: style('draw','control'),
+  team: style('shield','single','heal'),
+  clock: style('control','area','heal')
+};
+export function weight(card,key) {
+  const rule = FOCUS[key];
+  const heal = isHeal(card);
+  const base = heal ? HEAL : BASE;
+  if (!rule) return base;
+  // Healing always uses its own base. For mixed cards apply one penalty
+  // before considering any bonus, never two adjustments on the same card.
+  if (heal ? rule.down.includes('heal') : rule.down.some(id=>id!=='heal' && types[id].test(card)))
+    return base * (100-rule.penalty)/100;
+  return !heal && rule.test(card) ? base * (100+rule.bonus)/100 : base;
+}
+export function changes(key) {
+  const rule = FOCUS[key];
+  return rule ? [rule.up,...rule.down].map(id=>({
+    ...types[id], id, percent:id===rule.up ? rule.bonus : -rule.penalty
+  })) : [];
+}
+
+export function preview(key,cards) {
   const bucket = cards.filter(c=>!c.rarity && c.cost<=5);
-  function share(key) {
-    let all=0, hits=0;
-    for (const c of bucket) {
-      const w = weight(c,key);
-      all+=w;
-      if (!isHeal(c) && focus.test(c)) hits+=w;
+  // A mixed card appears in each relevant probability, but is drawn only once.
+  function share(test,style) {
+    let total=0,hits=0;
+    for (const card of bucket) {
+      const w = weight(card,style);
+      total+=w;
+      if (test(card)) hits+=w;
     }
-    return 100*hits/all;
+    return total ? 100*hits/total : 0;
   }
-  const from = share('free'), to = share(style);
-  const sample = bucket.find(c=>!isHeal(c)&&focus.test(c));
-  return { from, to, points:to-from, boost:Math.round(100*(weight(sample,style)/BASE-1)) };
+  return changes(key).map(change=>({
+    ...change, from:share(change.test,'free'), to:share(change.test,key)
+  }));
 }
 
 // Only remember cards already supplied, never a future draw order.

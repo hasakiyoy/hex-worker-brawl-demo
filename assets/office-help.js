@@ -1,4 +1,4 @@
-import { FOCUS, preview, weight } from "./draw-rules.js?v=p1a";
+import { changes, preview } from "./draw-rules.js?v=trade1";
 const byId = id => document.getElementById(id);
 const en = () => document.documentElement.lang === 'en';
 const tr = (zh, english) => en() ? english : zh;
@@ -27,11 +27,20 @@ const styles = {
     '优先打出带抽牌效果的低费牌。缺防御时用降噪耳机，需要压低对手心态时用工作群@所有人，再根据补到的牌决定下一手。',
     'Draw behind a Shield with Headphones. Follow with @Everyone for a hit and another draw, then adapt to your hand.']
 };
-function weightLabel(key, pool) {
-  const f = FOCUS[key];
-  if (!f) return tr('自由抽牌 · 类型加成 0%','Free draw · No boost (0%)');
-  const { boost } = preview(key, pool);
-  return tr((key==='fire'?'带抽牌效果的牌':f.zh+'牌')+' · 抽取权重 +'+boost+'%',f.en+' weight +'+boost+'%');
+function weightLabel(key) {
+  const label=node('div','wbWeights');
+  label.translate=false;
+  const modifiers=changes(key);
+  if(!modifiers.length){
+    label.append(node('span','',tr('自由抽牌 · 各类权重不变','Free Draw · No weight changes')));
+    return label;
+  }
+  label.append(node('span','',tr('抽取权重','Draw weights')));
+  for(const mod of modifiers){
+    const up=mod.percent>0;
+    label.append(node('b',up?'wbUp':'wbDown',tr(mod.zh,mod.en)+' '+(up?'+':'−')+Math.abs(mod.percent)+'%'));
+  }
+  return label;
 }
 function deckInfo(key, sets, pool, translate, locked = false) {
   const s = styles[key], deck = sets[key];
@@ -43,28 +52,35 @@ function deckInfo(key, sets, pool, translate, locked = false) {
     node('b','wbFold',tr('展开','Show')));
   details.ontoggle = () => {
     summary.lastChild.textContent = details.open ? tr('收起','Hide') : tr('展开','Show');
+    if (locked && details.open && details.isConnected)
+      details.scrollIntoView({block:'start',behavior:'instant'});
   };
   const body = node('section','wbDeckBody');
   if (locked) body.append(node('p','',tr('本局已发牌。想换倾向，可在下次开局前回大厅调整。','Hand dealt. Change your style in the lobby before the next match.')));
   const focus = deck?.cards.filter(c=>c.shift===key) || [];
-  const examples = {power:['office_0','combo_jab','office_10','ping'],free:['earphones','at_all','office_1'],fire:['at_all'],team:['earphones'],clock:['mute_mic']};
+  const examples = {power:['office_0','combo_jab','office_10','office_1'],free:['earphones','at_all','office_1'],fire:['at_all'],team:['earphones'],clock:['mute_mic']};
   const cards = [...focus,...examples[key].map(id=>pool.find(c=>c.id===id))];
   const stats = preview(key,pool);
-  const healing = weight({heal:1},key)===3 ? '¼' : '⅓';
-  body.append(node('strong','wbBoost',weightLabel(key,pool)));
-  if (stats) {
-    const sample = node('div','wbOdds');
-    sample.append(node('span','',tr('自由抽牌','Free')+' '+stats.from.toFixed(1)+'%'),
-      node('strong','', '→ '+tr(s[0],s[1])+' '+stats.to.toFixed(1)+'%'),
-      node('em','',tr('提高约 '+stats.points.toFixed(1)+' 个百分点','+'+stats.points.toFixed(1)+' pp')));
-    body.append(sample);
+  if (stats.length) {
+    if (locked) body.append(weightLabel(key));
+    const odds = node('div','wbOdds');
+    odds.append(node('span','',tr('抽中概率','Draw odds')),node('span','',tr('自由抽牌','Free Draw')),node('span','',tr(s[0],s[1])));
+    for(const {zh,en,from,to} of stats) {
+      odds.append(node('span','',tr(zh,en)),node('span','',from.toFixed(1)+'%'),
+        node('b',to>from?'wbUp':'wbDown',(to>from?'↑ ':'↓ ')+to.toFixed(1)+'%'));
+    }
+    body.append(odds,node('p','',tr(
+      '以 0～5 费非稀有常规牌为例。权重相对自由抽牌调整，实际概率随可抽牌池变化。多效果牌可计入多行，含升星效果。',
+      'Example for non-rare cards costing 0–5. Weights compare with Free Draw. Odds depend on the available pool. Cards can count in multiple rows, including upgrades.')));
+    body.append(node('p','',tr(
+      '治疗牌按图鉴分类，基础权重为普通牌的 1/3，只看治疗调整。其余牌若同时命中加成和削弱，只算削弱。',
+      'Healing cards in the Codex start at one-third weight and only use the healing modifier. For other mixed cards, a penalty overrides a bonus.')));
+  } else {
+    body.append(node('p','',tr('各类牌沿用基础权重。治疗牌按图鉴分类，权重为普通牌的 1/3。','Base weights apply. Healing cards in the Codex have one-third the weight of a regular card.')));
   }
-  if (stats) body.append(node('p','',tr(
-    '示例按 0～5 费非稀有常规牌池计算，统计获得加成的牌，含升星后符合条件的牌。实际比例随费用、稀有度和可抽牌变化。',
-    'Example: boosted cards among all non-rare cards costing 0–5, including qualifying upgrades. Cost, rarity and availability change the odds.')));
-  body.append(node('p','',tr('治疗牌优先按普通权重的 '+healing+' 计算，不叠加类型加成。','Healing takes priority at '+healing+' of base weight. No stacking.')),
+  body.append(
     node('strong','',tr('随机起手 · 普通角色 4 张，总监 8 张','Random hand · 4 cards, 8 for Boss')),
-    node('p','',tr('起手不重名，至少 1 张为 0～1 费。常规起手、摸牌、洗牌和弃补都按倾向抽取。加成只影响抽牌，不增加伤害。','No duplicate openers. At least one costs 0–1. Regular openers, draws, shuffles and swaps use these weights. Damage stays the same.')));
+    node('p','',tr('起手不重名，至少 1 张为 0～1 费。常规起手、摸牌、洗牌和弃补都按倾向抽取。倾向不改变卡牌数值。','No duplicate openers. At least one costs 0–1. Regular openers, draws, shuffles and swaps use these weights. Damage stays the same.')));
   if (focus.length) body.append(node('p','',tr(
     '起手含 1 张随机专属牌。偶数轮用 1 张随机专属牌替代本轮首抽。三种专属牌发齐前不重复，手牌满时跳过，留到下个偶数轮。',
     'One random exclusive in the opening hand. On even rounds an exclusive replaces the first draw. No repeats until all three have appeared. A full hand skips the draw without advancing the cycle.')));
@@ -99,9 +115,7 @@ export function renderChoices(box, key, select, sets, pool, translate) {
   }
   const info = deckInfo(key,sets,pool,translate);
   info.open = !!open;
-  const weights = node('p','wbWeights',weightLabel(key,pool));
-  weights.translate = false;
-  box.replaceChildren(title, options, weights, info);
+  box.replaceChildren(title, options, weightLabel(key), info);
   box.onclick = ev => {
     const choice = ev.target.closest('[data-shift]');
     if (!choice) return;
