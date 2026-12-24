@@ -1,53 +1,83 @@
-#shiftSchool, #lessonOverlay {color:#f4f6ff;--lime:#dcff56;--ink:#171932;--edge:#59648c}
-#shiftSchool {margin:auto;position:fixed;inset:0;width:min(600px,94vw);max-height:93vh;max-height:93dvh;padding:0;overflow:hidden;background:#191d32;border:1px solid var(--edge);border-radius:20px;box-shadow:0 18px 90px #020516d9;text-align:left}
-#shiftSchool[open]{display:flex;flex-direction:column}
-#shiftSchool::backdrop{background:#050617cb;backdrop-filter:blur(5px)}
-#shiftSchool .schoolHead,#shiftSchool .schoolFoot,#lessonOverlay .coachTop,#lessonOverlay footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
-#shiftSchool .schoolHead,#shiftSchool .schoolFoot{padding:15px 22px;background:linear-gradient(105deg,#2a3251,#232440)}
-#shiftSchool .schoolHead span,#lessonOverlay .coachTop b{color:var(--lime);font-size:12px;letter-spacing:1.5px;font-weight:900}
-#shiftSchool h2{font-size:24px;margin-top:3px;line-height:1.22}
-#shiftSchool h3{font-size:17px;line-height:1.32;margin:0}
-#shiftSchool button,#lessonOverlay button{font:inherit;font-size:14px;font-weight:800;color:#f4f5ff;background:#323757;border:1px solid #626b94;border-radius:10px;padding:10px 15px;line-height:1.3;cursor:pointer;min-height:40px;width:auto}
-#shiftSchool button:hover,#lessonOverlay button:hover{border-color:var(--lime);filter:brightness(1.1)}
-#shiftSchool button.go,#lessonOverlay button[data-next]{color:#171932;background:var(--lime);border-color:var(--lime)}
-#shiftSchool button[data-close]{padding:7px;width:40px}
-#shiftSchool .schoolFoot button{flex:1}
-#shiftSchool .schoolFoot .go{flex:1.6}
-#shiftSchool .schoolBody{display:grid;gap:14px;overflow:auto;padding:18px 22px;overscroll-behavior:contain}
-#shiftSchool p,#shiftSchool dd,#lessonOverlay p{margin:0;font-size:15px;line-height:1.56;color:#e4e9ff}
-#shiftSchool dl{display:grid;gap:7px;padding:13px 15px;border-radius:12px;background:#101428}
-#shiftSchool dl div{display:grid;grid-template-columns:5em 1fr;gap:6px}
-#shiftSchool dt{color:#6af0bb;font-weight:900;line-height:1.5}
-#shiftSchool dl div:nth-child(2) dt{color:#8bceff}
-#shiftSchool dl div:nth-child(3) dt{color:#d1adff}
-#shiftSchool .lessonCombo{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:stretch}
-#shiftSchool article{border-radius:12px;overflow:hidden;background:#101428;border:1px solid #646b94}
-#shiftSchool .lessonCombo>i{align-self:center;color:#ffe68c;font:900 20px sans-serif}
-#shiftSchool article h3{margin:9px 12px 3px;color:#fafffc;font-size:16px}
-#shiftSchool article p{margin:0 12px 12px;font-size:14px}
-#shiftSchool .lessonArt{position:relative;aspect-ratio:16/9;overflow:hidden}
-#shiftSchool .lessonArt>:is(img,.comicPanel){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;max-width:none;max-height:none;margin:0;transform:none}
-#shiftSchool .lessonArt b{position:absolute;top:5px;left:5px;text-align:center;border:2px solid #171932;padding:1px 7px;font-size:18px;font-weight:1000;background:#ffda72;color:#151629;border-radius:6px}
-#shiftSchool .schoolResult{background:#193735;border:1px solid #407961;border-radius:14px;padding:14px}
-#shiftSchool .schoolResult b{display:block;margin-bottom:5px;color:#abffcf}
-#shiftSchool .schoolModes{display:grid;gap:10px}
-#shiftSchool .schoolModes button{display:grid;text-align:left;align-items:center;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 18px;background:linear-gradient(100deg,#344460,#1c263f);border-color:#6985ab}
-#shiftSchool .schoolModes button+button{background:linear-gradient(100deg,#522c46,#2b2039);border-color:#a25976}
-#shiftSchool .schoolModes b{font-size:18px;color:var(--lime)}
-#shiftSchool .schoolModes button+button b{color:#ffbf99}
-#shiftSchool .schoolModes span{font-weight:500;color:#e0e4ff}
-#shiftSchool .schoolModes i{font:900 22px sans-serif;grid-area:1/2/3}
-#lessonOverlay{position:fixed;inset:0;z-index:100000;pointer-events:none;text-align:left}
-#lessonOverlay .lessonRing{position:absolute;border:3px solid var(--lime);border-radius:13px;box-shadow:0 0 0 2px #13132c,0 0 18px #d1ff537a,0 0 0 150vmax #06071ba6}
-#lessonOverlay aside{position:absolute;box-sizing:border-box;width:min(342px,100vw - 18px);padding:12px 16px;pointer-events:auto;border-radius:15px;border:1px solid #98a3cb;background:linear-gradient(120deg,#292f50,#181c31);box-shadow:0 12px 36px #020519aa;overflow:auto;overscroll-behavior:contain}
-#lessonOverlay aside:before{content:"";position:absolute;bottom:0;left:var(--marker);transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--lime)}
-#lessonOverlay aside.below:before{top:0;bottom:auto;border-color:var(--lime) transparent transparent}
-#lessonOverlay strong{font-size:19px;line-height:1.35;display:block;margin:5px 0}
-#lessonOverlay footer{margin-top:7px}
-#lessonOverlay button{font-size:13px;min-height:32px;padding:6px 10px}
-#lessonOverlay button:is([data-exit],[data-jump]){color:#c7d0eb;background:none;border:none;font-weight:600;padding:4px}
-#lessonOverlay [data-jump]{margin-left:auto}
-#lessonOverlay [hidden],body.inLesson :is(#fastTip,#moActions,.battleSpeed,#props,#shuffle,#swap,#btnForgeCard,#autoPlay,#battleMore,#chatSwitch,#moMore,#mobileChat,#effects,#moSound,#moTopMenu,.myTalent,#moWallet>span){display:none!important}
+/* Driver.js owns the overlay, focus ring, placement and popover lifecycle. */
+.driver-popover.officeTour {
+  --lime:#dcff56;
+  --panel:#202641;
+  width:min(376px,100vw - 30px);
+  min-width:0;
+  max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 30px);
+  padding:18px 20px 16px;
+  color:#f6f7ff;
+  background:var(--panel);
+  border:1px solid #606d96;
+  border-radius:17px;
+  box-shadow:0 12px 48px #03061699;
+  font-family:Inter,system-ui,sans-serif;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.driver-active .driver-active-element:not(#driver-dummy-element){outline:3px solid #dcff56!important;outline-offset:3px}
+.officeTour .driver-popover-arrow-side-top{border-top-color:var(--panel)}
+.officeTour .driver-popover-arrow-side-bottom{border-bottom-color:var(--panel)}
+.officeTour .driver-popover-arrow-side-left{border-left-color:var(--panel)}
+.officeTour .driver-popover-arrow-side-right{border-right-color:var(--panel)}
+.officeTour .driver-popover-title{color:white;font-weight:800;font-family:inherit;line-height:1.3;font-size:20px;padding-right:14px}
+.officeTour .tourSection{display:block;color:var(--lime);font-size:12px;letter-spacing:.09em;margin-bottom:6px}
+.officeTour .driver-popover-description{max-height:calc(100dvh - 224px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.officeTour p{color:#e0e5fa;font-size:15px;line-height:1.52;margin:8px 0}
+.officeTour p.tourNote{border-left:3px solid #70ddcd;padding-left:10px;color:#c8e7f4;font-size:14px}
+.officeTour button{touch-action:manipulation}
+.officeTour .driver-popover-close-btn{top:6px;right:6px;color:#bec8ef;font-size:23px;height:34px;width:34px}
+.officeTour .driver-popover-close-btn:is(:hover,:focus-visible){color:#fff}
+.officeTour .driver-popover-footer{margin-top:12px}
+.officeTour .driver-popover-navigation-btns{display:flex;gap:8px;width:100%}
+.officeTour .driver-popover-footer-btn,.officeTour .tourChoices button{box-sizing:border-box;flex:1;border:1px solid #566187;border-radius:10px;padding:9px 6px;min-height:42px;background:#323a60;color:#f4f5ff;font:700 14px/1.25 system-ui,sans-serif;text-shadow:none;text-align:center;cursor:pointer;margin:0;white-space:normal}
+.officeTour .driver-popover-next-btn{background:var(--lime);color:#15172c;border-color:var(--lime);flex:1.34}
+.officeTour button[data-tour]:not(.tourChoices button){background:none;color:#b7c8ef;padding:7px 8px 7px 0;border:0;font-size:13px;cursor:pointer;min-height:34px}
+.officeTour button:is(:hover,:focus-visible){filter:brightness(1.14)}
+.officeTour button:focus-visible{outline:2px solid #75ecd8;outline-offset:-3px}
+.officeTour .tourChoices,.officeTour .tourCombo,.officeTour .tourPerks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.officeTour .tourChoices button{background:#374b73;color:#fff}
+.officeTour .tourChoices button+button{background:#733952}
+.officeTour .tourCombo>div,.officeTour .tourRole,.officeTour .tourPerks{background:#111832;border-radius:10px;overflow:hidden}
+.officeTour .tourCombo strong{display:block;margin:7px 9px 0;color:white;font-size:14px}
+.officeTour .tourCombo p{margin:4px 9px 10px;font-size:13px}
+.officeTour .tourArt{position:relative;aspect-ratio:16/9;overflow:hidden}
+.officeTour .tourArt>:is(img,.comicPanel){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;max-width:none;max-height:none;margin:0;transform:none}
+.officeTour .tourArt b{position:absolute;top:4px;left:4px;text-align:center;border:2px solid #171932;padding:1px 6px;font-size:15px;background:#ffda72;color:#151629;border-radius:6px}
+.officeTour .tourRole{display:flex;gap:12px;align-items:center;padding:10px 14px;margin-top:10px}
+.officeTour .tourRole .crewCut{width:65px;height:65px;flex:none}
+.officeTour .tourRole b{display:block;color:var(--lime);font-size:16px}
+.officeTour .tourPerks{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 6px;text-align:center;color:#dfebff;font-size:13px}
+.officeTour .tourPerks svg{width:48px;height:48px;display:block;margin:auto;color:#a9c1ff}
+@media(max-width:550px),(max-height:600px){
+  .driver-popover.officeTour{padding:13px 14px 10px}
+  .officeTour .driver-popover-title{font-size:18px}
+  .officeTour .driver-popover-description{max-height:calc(100dvh - 190px)}
+  .officeTour p,.officeTour p.tourNote{margin:6px 0;font-size:14px}
+  .officeTour .driver-popover-footer{margin-top:6px}
+}
+@media(max-height:450px){
+  .driver-popover.officeTour{width:min(400px,100vw - 24px);padding:10px 13px}
+  .officeTour .driver-popover-description{max-height:calc(100dvh - 172px)}
+  .officeTour p,.officeTour p.tourNote{line-height:1.35;font-size:13px}
+  .officeTour .tourSection{margin-bottom:2px}
+}
+@media(max-height:939px){
+  body.driver-active :is(#modes,#panelHost,#btnCreateRoom,.tab-btn,.dayOptions){scroll-margin-bottom:12px}
+  .tourSetup .driver-popover-description{max-height:calc(100dvh - 275px)}
+}
+@media(max-height:450px){
+  .driver-popover.officeTour.tourPractice{width:min(355px,38vw)}
+  .driver-popover.officeTour.tourSetup{width:min(510px,100vw - 24px)}
+  .tourSetup .driver-popover-description{max-height:calc(100dvh - 217px)}
+  .tourSetup .tourRole{float:left;max-width:48%;margin:6px 12px 5px 0;padding:6px;gap:5px;font-size:13px}
+  .tourSetup .tourRole .crewCut{width:44px;height:44px}
+  .tourSetup .tourRole b{font-size:14px}
+  .tourSetup p.tourNote{border-left:0;padding:0}
+}
+
+body.inLesson :is(#fastTip,#moActions,.battleSpeed,#props,#shuffle,#swap,#btnForgeCard,#autoPlay,#battleMore,#chatSwitch,#moMore,#mobileChat,#effects,#moSound,#moTopMenu,.myTalent,#moWallet>span){display:none!important}
 body.inLesson #handRow .card-item{transform:none!important;transition:none!important}
 body.inLesson #moWallet{max-width:100%;width:auto;flex:1}
 body.inLesson #moWallet .energy{display:inline-flex!important}
@@ -55,53 +85,3 @@ body.inLesson .moTools{overflow:visible}
 body.inLesson .hand-buttons{margin-left:auto}
 body.inLesson #handRow:empty:after{content:"手牌已打完";color:#c7d0eb;margin:auto;font-weight:bold}
 html:lang(en) body.inLesson #handRow:empty:after{content:"No cards left"}
-@media(max-width:550px),(max-height:600px){
- #shiftSchool .schoolHead,#shiftSchool .schoolFoot,#shiftSchool .schoolBody{padding:12px 14px}
- #shiftSchool h2{font-size:21px}
- #shiftSchool .schoolBody{gap:11px}
- #shiftSchool p,#shiftSchool dd,#lessonOverlay p{font-size:14px}
- #shiftSchool dl{padding:10px;font-size:14px}
- #shiftSchool .lessonCombo{gap:5px}
- #shiftSchool article p{margin:3px 8px 10px;font-size:13px}
- #shiftSchool article h3{margin:7px 8px 0;font-size:15px}
- #shiftSchool button{padding:9px 10px}
- #lessonOverlay aside{padding:8px 12px}
- #lessonOverlay strong{font-size:17px;margin:2px 0}
- #lessonOverlay footer{margin-top:3px}
-}
-
-/* Read-only host walkthrough. Keep navigation outside the scrolling body. */
-#shiftSchool .roomLesson{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
-#shiftSchool .roomLesson>*{flex-shrink:0;min-width:0}
-#shiftSchool .roomPath{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:0;list-style:none;margin:0}
-#shiftSchool .roomPath li{border-top:4px solid #67d8be;color:#97e7d6;font-size:13px;text-align:center;padding-top:5px;font-weight:750}
-#shiftSchool .roomPath [aria-current]{color:var(--lime);border-color:currentColor}
-#shiftSchool .roomPath [aria-current]~li{color:#afb7d2;border-color:#3e4668}
-#shiftSchool .hostExample{display:grid;place-items:center;align-content:center;gap:6px;background:radial-gradient(ellipse at top,#354364,#11162c 80%);border:1px solid #414d70;border-radius:13px;padding:12px;text-align:center;min-height:145px}
-#shiftSchool .hostExample small{color:#aebfeb;font-size:11px;letter-spacing:2px;font-weight:750}
-#shiftSchool .hostExample strong{color:var(--lime);font-size:18px}
-#shiftSchool .hostExample span{display:block;font-size:14px;color:#e6ebff}
-#shiftSchool .hostExample .hostNumber{font-size:36px;letter-spacing:4px;font-variant-numeric:tabular-nums}
-#shiftSchool :is(.hostDuel,.hostRole){display:flex;align-items:center;gap:18px}
-#shiftSchool .hostDuel b{color:#fff3a0;font-size:20px;font-style:italic}
-#shiftSchool .hostExample .crewCut{width:80px;height:80px;flex:none}
-#shiftSchool .hostRole{text-align:left;line-height:1.7}
-#shiftSchool .hostPerks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;align-items:start;gap:8px}
-#shiftSchool .hostPerks svg{color:#9ab6ff;width:52px;height:52px}
-#shiftSchool .roomNote{border-left:3px solid #7ceacb;padding:4px 12px;color:#c6ddf2}
-#shiftSchool .roomNav button{min-width:0;overflow-wrap:anywhere}
-#shiftSchool .roomNav button:disabled{opacity:.45;cursor:default;filter:none}
-#shiftSchool .roomNav [data-pass],#shiftSchool [data-setup]{background:none;border-color:transparent;color:#cee0ff}
-#shiftSchool button:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
-#shiftSchool #lessonTitle:focus{outline:0}
-@media(max-width:540px){
-  #shiftSchool .roomPath li{font-size:12px}
-  #shiftSchool .roomNav{gap:6px}
-  #shiftSchool .roomNav button{padding:9px 3px;font-size:13px}
-  #shiftSchool .hostExample .crewCut{width:62px;height:62px}
-}
-@media(max-height:450px){
-  #shiftSchool .schoolHead,#shiftSchool .schoolFoot{padding:5px 12px}
-  #shiftSchool .schoolHead h2{font-size:18px}
-  #shiftSchool .roomLesson{gap:8px}
-}

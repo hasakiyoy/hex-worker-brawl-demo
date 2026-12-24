@@ -16,7 +16,7 @@ import * as area from "./area-feedback.js";
   ct(size);
   Sr();
 }
-import {openOfficeTutorial} from './tutorial.js?v=host2';
+import {openOfficeTutorial} from './tutorial.js?v=driver1';
 function Yr(){
   const saved={size:l.size,mode:i.mode,target:l.selectedTargetId};
   openOfficeTutorial({
