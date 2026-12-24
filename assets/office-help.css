@@ -1,0 +1,48 @@
+.wbGuide,.wbDeck,.wbTip,.wbGloss,.wbReplay{box-sizing:border-box;text-align:left;font:500 14px/1.55 system-ui,sans-serif;color:#edf3ff;overflow-wrap:anywhere}
+.wbGuide{background:linear-gradient(110deg,#223853,#19243d);border:1px solid #517499;border-radius:13px;padding:11px 15px;margin:12px 0;box-shadow:inset 3px 0 #81eedb}
+.wbStep,.wbGloss{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wbStep b{font:800 12px/1.3 ui-monospace,monospace;color:#90f5e5;letter-spacing:.05em}
+.wbStep strong{margin-right:auto;font-size:15px;color:#fff}
+.wbGuide p{margin:3px 0 0;color:#d5e3fa}
+.wbStep button,.wbGloss button,.wbReplay{font:700 13px/1.25 system-ui;color:#a7f5e6;background:#112034;border:1px solid #76eed94d;padding:6px 10px;border-radius:8px;cursor:pointer}
+.wbStep .wbSkip{background:none;border-color:transparent;color:#d3dfef}
+.wbStep button:hover,.wbGloss button:hover,.wbReplay:hover,.wbGloss button[aria-describedby]{background:#304c66;color:white}
+.wbReplay{margin-bottom:8px}
+#roomWaiting .wbGuide,#preparation .wbGuide{margin:0}
+#hexModal .wbGuide{margin:0 0 12px}
+.wbFocus:not(#hexGrid){outline:2px solid #83efd7;outline-offset:3px;border-radius:10px}
+#shiftBox .wbDeck,#pickLayout #shiftBox .wbDeck,#soloBrief .wbDeck{display:block;padding:0;margin-top:8px;border-radius:10px;background:#10182e;border:1px solid color-mix(in srgb,var(--tone) 42%,#17192c);color:#dce5fb;font-size:13px;line-height:1.55}
+:is(#shiftBox,#soloBrief) .wbDeck summary{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:36px;padding:6px 11px;cursor:pointer;color:var(--tone);font-weight:750}
+:is(#shiftBox,#soloBrief) .wbDeck summary b{font-size:12px;white-space:nowrap;color:var(--tone)}
+#soloBrief summary::-webkit-details-marker{display:none}
+#soloBrief summary b:after{content:' ＋'}
+#soloBrief [open] summary b:after{content:' −'}
+.wbDeckBody{padding:6px 12px 12px;max-height:min(400px,50dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--tone) transparent}
+:is(#shiftBox,#soloBrief) .wbDeckBody p{font-size:13px;line-height:1.6;margin:5px 0 10px;color:#c4d0e9}
+.wbDeckBody>strong,.wbExample>strong{color:var(--tone)}
+.wbExample{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;padding:7px 0;border-top:1px solid #ffffff20}
+.wbExample i{grid-row:span 2;text-align:center;border-radius:8px;background:#383364;color:#f0e5ff;font:800 13px/24px system-ui;align-self:start}
+:is(#shiftBox,#soloBrief) .wbDeck .wbCombo{background:#ffffff0c;padding:8px 10px;border-radius:8px;margin:4px 0 0;color:#fff}
+.wbGloss{gap:7px;margin:12px 0}
+.wbGloss strong{flex-basis:100%;font-size:14px}
+.wbGloss button{min-height:34px}
+.wbTip{position:fixed;z-index:100002;border-radius:12px;border:1px solid #70d9c9;background:#111b32;box-shadow:0 8px 35px #07071680;padding:12px 15px;pointer-events:none;width:min(326px,100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto}
+.wbTip strong{display:block;color:#90f5e5;font-size:15px}
+.wbTip p{margin:3px 0 0;color:#edf3ff;font:500 14px/1.5 system-ui}
+.wbTip p+strong{margin-top:9px}
+.wbReading #fastTip{visibility:hidden}
+:is(.armor,.effectTag,.wbRule,.source,.buff-badge,.debuff-badge,.hex-desc,#jobDesc)[aria-describedby=wbTip]{text-decoration:underline dotted #7ae5d0;text-underline-offset:3px}
+#moDetails .effectTag,#codexGrid .effectTag,.vitals .armor,#moWallet .armor,#statusList .source{cursor:help;pointer-events:auto}
+@media(max-width:650px),(max-height:540px){
+  .wbGuide{padding:7px 10px;margin:7px 0;font-size:12px}
+  .wbStep{gap:4px 6px}
+  .wbStep strong{font-size:13px}
+  .wbStep button{font-size:12px;padding:7px}
+  .wbTip p{font-size:13px}
+  .wbDeckBody{max-height:44dvh}
+  #pickLayout .dayOptions button{overflow-wrap:anywhere}
+}
+#pickLayout #shiftBox>p.wbWeights{display:block;margin:4px 0;color:#ccd9fc}
+.wbTip[hidden],.wbReplay[hidden]{display:none!important}
+#statusDialog .wbTip{margin:0}
+:is(#shiftBox,#soloBrief) .wbDeck summary:focus-visible,.wbStep button:focus-visible,.wbReplay:focus-visible,.wbGloss button:focus-visible{outline:2px solid #dfff65;outline-offset:2px}
