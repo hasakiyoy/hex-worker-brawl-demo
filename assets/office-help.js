@@ -110,78 +110,6 @@ export function renderChoices(box, key, select, sets, pool, translate) {
   };
 }
 
-const steps = [
-  ['选模式','Choose a mode','乱斗各自为战。选 BOSS 战后，再决定当总监或组队挑战。','Brawl is free-for-all. In Boss mode, lead as Boss or raid together.'],
-  ['创建房间','Create a room','确认出牌限时，点「创建房间」。拿到房号后再邀请好友。','Set the play timer and click Create Room to get your code.'],
-  ['邀请与开局','Invite & start','房间上线后，复制四位房号发给好友。人齐后点「开始对局」进入选角。单人也能开，空位会补 AI。','Once online, share your four-digit code. Start when ready to pick roles. You can start alone with AI.'],
-  ['选角与确认','Pick & confirm','选角色和牌组倾向，再点「确认选择」。改选会取消确认。全员确认或 120 秒到时自动开局，没选角色会随机分配。','Pick a role and deck style. Changes cancel readiness. All ready or 120s starts the countdown. Unpicked roles are random.'],
-  ['选择海克斯','Pick an Augment','三选一，点「选择此海克斯」锁定。每格首次刷新免费，超时自动选第一项。全员选好后开始出牌。','Pick one of three to lock in. Each slot has one free reroll. Timeout picks the first. Play starts once all picks are in.']
-];
-function hostGuide(state) {
-  const key = 'worker.demo.hostGuide.1';
-  let enabled = true, chosen = false, current = '', last = null;
-  try { enabled = localStorage.getItem(key) !== 'done'; } catch {}
-  const guide = node('aside','wbGuide');
-  guide.translate = false;
-  guide.setAttribute('aria-live','polite');
-  const replay = node('button','wbReplay');
-  replay.translate = false;
-  byId('hostHint').after(replay);
-  function finish() {
-    enabled = false;
-    try { localStorage.setItem(key,'done'); } catch {}
-    refresh();
-  }
-  function refresh() {
-    const s = state();
-    if (s.host && s.match && s.picked && enabled) return finish();
-    replay.hidden = enabled || !s.host || s.match || s.picking;
-    const label = tr('查看建房指引','Show host guide');
-    if (replay.textContent !== label) replay.textContent = label;
-    const step = !enabled || !s.host ? -1 : s.match ? (s.opening ? 4 : -1) :
-      s.picking ? (s.countdown ? -1 : 3) : s.room ? 2 : chosen ? 1 : 0;
-    const id = [step,en(),s.room].join('/');
-    if (current === id) return;
-    current = id;
-    last?.classList.remove('wbFocus');
-    guide.remove();
-    if (step < 0) return;
-    const [title,eng,body,engBody] = steps[step];
-    const heading = node('div','wbStep');
-    heading.append(node('b','',String(step+1).padStart(2,'0')+' / 05'),node('strong','',tr(title,eng)));
-    if (!step) {
-      const next = node('button','wbNext',tr('沿用当前模式','Keep mode'));
-      next.onclick = () => { chosen = true; refresh(); guide.scrollIntoView({block:'center'}); };
-      heading.append(next);
-    }
-    const skip = node('button','wbSkip',tr('跳过','Skip'));
-    skip.onclick = finish;
-    heading.append(skip);
-    guide.replaceChildren(heading,node('p','',tr(body,engBody)));
-    last = byId(['modes','btnCreateRoom','startSelection','ready','hexGrid'][step]);
-    [byId('modes'),byId('hostHint'),byId('roomWaiting'),byId('pickLayout'),byId('hexGrid')][step].before(guide);
-    last.classList.add('wbFocus');
-  }
-  replay.onclick = () => {
-    enabled = true; chosen = false;
-    try { localStorage.removeItem(key); } catch {}
-    refresh(); guide.scrollIntoView({block:'center'});
-  };
-  document.addEventListener('click', e => {
-    const s = state();
-    if (s.host && !s.room && e.target.closest('#modes button,#bossSetup button')) chosen = true;
-    if (e.target.closest('#exitRoom,.tab-btn,#quit,#btnBackLobby')) chosen = false;
-    refresh();
-    if (enabled && s.host && e.target.closest('#friends,#btnCreateRoom,#modes [data-size],#bossSetup button') && guide.isConnected)
-      guide.scrollIntoView({block:'center'});
-  });
-  const observer = new MutationObserver(refresh);
-  for (const id of ['panelHost','roomWaiting','selectionView','workStart','hexModal','arenaView','entryActions'])
-    observer.observe(byId(id),{attributes:true,attributeFilter:['hidden','class']});
-  document.addEventListener('language-updated',refresh);
-  refresh();
-}
-
 const glossary = [
   ['护盾','Shield',/盾|shield|armor/i,
    '甩锅护盾、甩锅盾和护盾是同一数值。每 1 点抵消 1 点普通伤害，余量保留。穿透和加班绕过护盾。BOSS 战第 9 轮起，每轮全员护盾减半，向下取整。',
@@ -328,6 +256,5 @@ export function installHelp({sets,pool,translate,state}) {
   }
   localize();
   document.addEventListener('language-updated',localize);
-  hostGuide(state);
   installTerms();
 }

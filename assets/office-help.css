@@ -1,16 +1,8 @@
-.wbGuide,.wbDeck,.wbTip,.wbGloss,.wbReplay{box-sizing:border-box;text-align:left;font:500 14px/1.55 system-ui,sans-serif;color:#edf3ff;overflow-wrap:anywhere}
-.wbGuide{background:linear-gradient(110deg,#223853,#19243d);border:1px solid #517499;border-radius:13px;padding:11px 15px;margin:12px 0;box-shadow:inset 3px 0 #81eedb}
-.wbStep,.wbGloss{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
-.wbStep b{font:800 12px/1.3 ui-monospace,monospace;color:#90f5e5;letter-spacing:.05em}
-.wbStep strong{margin-right:auto;font-size:15px;color:#fff}
-.wbGuide p{margin:3px 0 0;color:#d5e3fa}
-.wbStep button,.wbGloss button,.wbReplay{font:700 13px/1.25 system-ui;color:#a7f5e6;background:#112034;border:1px solid #76eed94d;padding:6px 10px;border-radius:8px;cursor:pointer}
-.wbStep .wbSkip{background:none;border-color:transparent;color:#d3dfef}
-.wbStep button:hover,.wbGloss button:hover,.wbReplay:hover,.wbGloss button[aria-describedby]{background:#304c66;color:white}
-.wbReplay{margin-bottom:8px}
-#roomWaiting .wbGuide,#preparation .wbGuide{margin:0}
-#hexModal .wbGuide{margin:0 0 12px}
-.wbFocus:not(#hexGrid){outline:2px solid #83efd7;outline-offset:3px;border-radius:10px}
+#lobbyView .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wbDeck,.wbTip,.wbGloss{box-sizing:border-box;text-align:left;font:500 14px/1.55 system-ui,sans-serif;color:#edf3ff;overflow-wrap:anywhere}
+.wbGloss{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wbGloss button{font:700 13px/1.25 system-ui;color:#a7f5e6;background:#112034;border:1px solid #76eed94d;padding:6px 10px;border-radius:8px;cursor:pointer}
+.wbGloss button:hover,.wbGloss button[aria-describedby]{background:#304c66;color:white}
 #shiftBox .wbDeck,#pickLayout #shiftBox .wbDeck,#soloBrief .wbDeck{display:block;padding:0;margin-top:8px;border-radius:10px;background:#10182e;border:1px solid color-mix(in srgb,var(--tone) 42%,#17192c);color:#dce5fb;font-size:13px;line-height:1.55}
 :is(#shiftBox,#soloBrief) .wbDeck summary{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:36px;padding:6px 11px;cursor:pointer;color:var(--tone);font-weight:750}
 :is(#shiftBox,#soloBrief) .wbDeck summary b{font-size:12px;white-space:nowrap;color:var(--tone)}
@@ -34,18 +26,14 @@
 :is(.armor,.effectTag,.wbRule,.source,.buff-badge,.debuff-badge,.hex-desc,#jobDesc)[aria-describedby=wbTip]{text-decoration:underline dotted #7ae5d0;text-underline-offset:3px}
 #moDetails .effectTag,#codexGrid .effectTag,.vitals .armor,#moWallet .armor,#statusList .source{cursor:help;pointer-events:auto}
 @media(max-width:650px),(max-height:540px){
-  .wbGuide{padding:7px 10px;margin:7px 0;font-size:12px}
-  .wbStep{gap:4px 6px}
-  .wbStep strong{font-size:13px}
-  .wbStep button{font-size:12px;padding:7px}
   .wbTip p{font-size:13px}
   .wbDeckBody{max-height:44dvh}
   #pickLayout .dayOptions button{overflow-wrap:anywhere}
 }
 #pickLayout #shiftBox>p.wbWeights{display:block;margin:4px 0;color:#ccd9fc}
-.wbTip[hidden],.wbReplay[hidden]{display:none!important}
+.wbTip[hidden]{display:none!important}
 #statusDialog .wbTip{margin:0}
-:is(#shiftBox,#soloBrief) .wbDeck summary:focus-visible,.wbStep button:focus-visible,.wbReplay:focus-visible,.wbGloss button:focus-visible{outline:2px solid #dfff65;outline-offset:2px}
+:is(#shiftBox,#soloBrief) .wbDeck summary:focus-visible,.wbGloss button:focus-visible{outline:2px solid #dfff65;outline-offset:2px}
 #shiftBox .dayOptions{grid-template-columns:repeat(5,minmax(0,1fr))}
 #shiftBox .dayOptions button{min-width:0;overflow-wrap:anywhere}
 #shiftBox .wbDeck .wbOdds,#soloBrief .wbDeck .wbOdds{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;border:0;background:#ffffff09;border-radius:8px;padding:9px 10px;margin:7px 0;font-variant-numeric:tabular-nums}

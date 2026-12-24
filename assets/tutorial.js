@@ -1,110 +1,65 @@
-// Keep the entire rehearsal inside the tutorial. Never create a peer, copy a
-// code to the clipboard, or write the player's real lobby or guide state.
-function rehearseRoom(dialog, api, t, done) {
-  const modes = [t('乱斗','Brawl'),t('我当 BOSS','Play as Boss'),t('组队挑战 AI BOSS','Face AI Boss')];
-  const stages = [t('选模式','Mode'),t('建房','Room'),t('邀好友','Invite'),t('选角色','Role'),t('海克斯','Augment')];
-  const jobs = ['product','data','qa'].map(id=>api.roles.find(job=>job.id===id));
-  const perks = ['vest','stock','reserve','health','fish_master','ppt_storm'].map(id=>api.perks.find(perk=>perk.id===id));
-  const styles = [
-    [t('救火流','Firefighting'),t('更容易抽到过牌卡，攒待办打爆发。','Draw more cards and save Tasks for a burst.')],
-    [t('输出流','Offense'),t('单攻和群攻牌权重提高，伤害数值不变。','Favors attacks without changing their damage.')],
-    [t('协作流','Teamwork'),t('更容易抽到护盾牌，适合保护队友。','Favors Shield cards to protect your team.')],
-    [t('准点下班流','On Time'),t('更容易抽到控制牌，能延后和清理压力。','Favors control cards. Defer and clear Stress.')],
-    [t('自由抽牌','Free Draw'),t('常规牌没有类型加成，也没有专属补给。','No type boost or exclusive supply.')]
-  ];
-  const seconds = [15,0,30,60,90];
-  const timeName = time => time ? time+t(' 秒',' s') : t('不限时','Unlimited');
-  let mode=0, limit=60, invited=false, role=0, style=0, step=0;
-  const slots=[0,1,2];
-  const get = selector=>dialog.querySelector(selector);
-  const text = api.localize;
-  function button(key,index,label,current) {
-    return `<button type="button" data-${key}="${index}" aria-pressed="${index===current}">${label}</button>`;
-  }
-  function show(next,focus) {
-    step=next;
-    let content, action;
-    if(step===0) {
-      content=`<p>${t('在大厅点「好友开黑」→「创建房间」标签，先选一个模式。','In the lobby, choose Friends → Host, then pick a mode.')}</p>
-        <div class="roomPair">
-          ${button('modepick',0,`<b>${modes[0]}</b><small>${t('各自为战，留到最后','Last worker standing')}</small>`,mode?1:0)}
-          ${button('modepick',1,`<b>1v5 BOSS</b><small>${t('一名总监对战五人','One director vs. five')}</small>`,mode?1:0)}
-        </div>
-        ${mode?`<div class="roomPair">${button('side',1,modes[1],mode)}${button('side',2,modes[2],mode)}</div>`:''}
-        <p class="roomNote">${t('这里只演练流程，不会联网建房。学会建房后，接着练习出牌和交接工作。','Practice offline without creating a real room. Next, learn to play cards and hand off.')}</p>`;
-      action=t('下一步 · 建房','Room settings →');
-    } else if(step===1) {
-      content=`<p>${t('建房后模式就锁定了。先选好每次出牌的时间，再点「创建房间」。','The mode locks when you create the room. Set the play timer first.')}</p>
-        <div class="roomBrief"><b>${modes[mode]}</b>
-          <label>${t('每次出牌限时','Play timer')}
-          <select data-time>${seconds.map(n=>`<option value="${n}" ${limit===n?'selected':''}>${timeName(n)}</option>`).join('')}</select></label>
-        </div><p class="roomNote">${t('设置限时后，每次出牌成功都会重新计时。超时会自动交接工作。','With a timer, each play restarts the clock. A timeout hands off your turn.')}</p>`;
-      action=t('创建房间','Create Room');
-    } else if(step===2) {
-      content=`<p>${t('房间上线后，点「复制房号」发给好友。好友在「加入 / 观战」输入四位房号，点「参战加入」。','Share your code once the room is online. Friends enter the four digits under Join / Watch and join as players.')}</p>
-        <div class="roomBrief"><b>${modes[mode]} · ${timeName(limit)}</b>
-          <div class="roomCode"><span>${t('演练房号（不可加入）','Practice code only')}<strong>0628</strong></span>
-          <button data-invite ${invited?'disabled':''}>${invited?t('已模拟邀请 ✓','Invited ✓'):t('复制房号（演练）','Practice copying')}</button></div>
-          <span role="status">${invited?t('陪练小周已加入练习房。','Your practice partner joined.'):t('你是房主，可以独自开局。','You are the host. You can also start solo.')}</span>
-        </div><p class="roomNote">${t('点「开始对局」就会锁定席位，空位补 AI。之后加入的好友只能观战。','Start Match locks the seats and fills vacancies with AI. Late arrivals can only watch.')}</p>`;
-      action=t('开始对局','Start Match');
-    } else if(step===3) {
-      const job=jobs[role];
-      content=`<p>${t('每个人都要选自己的角色和牌组倾向。这里用三名角色演练，点头像查看天赋。','Everyone picks a role and a deck style. Try one of these three roles to see their talents.')}</p>
-        <div class="roomRoles">${jobs.map((j,i)=>button('jobpick',i,api.portrait({role:j.id})+text(j.name),role)).join('')}</div>
-        <p class="roomNote"><b>${text(job.skill)}</b> · ${text(job.desc)}</p>
-        <label class="roomStyle">${t('牌组倾向','Deck style')}<select data-style>${styles.map(([name],i)=>`<option value="${i}" ${style===i?'selected':''}>${name}</option>`).join('')}</select></label>
-        <p data-style-tip>${styles[style][1]}</p>
-        <p class="roomNote">${t('全员确认或 120 秒到时进入开局倒计时。改选后记得再确认。','The countdown starts when everyone confirms or after 120 seconds. Confirm again if you change your pick.')}</p>`;
-      action=t('确认选择','Confirm choice');
-    } else {
-      content=`<p>${t('开局海克斯三选一。每格第一次刷新免费，再刷一次花 1 金币。点「选择此海克斯」锁定，等全员选完就能出牌。','Pick one Augment. Each slot has a free reroll, then one for 1 gold. Lock in your pick and wait for everyone to start playing.')}</p>
-        <div class="roomPerks">${slots.map((id,i)=>{
-          const perk=perks[id];
-          return `<div>${api.gem(perk)}<div><b>${text(perk.name)}</b><p>${text(perk.desc)}</p></div>
-            <button data-refresh="${i}" ${id>=3?'disabled':''}>${id>=3?t('已试刷','Rerolled'):t('免费刷新','Free reroll')}</button>
-            <button class="go" data-lock="${i}" aria-label="${t('选择此海克斯','Take this perk')} · ${text(perk.name)}">${t('选择此海克斯','Take this perk')}</button></div>`;
-        }).join('')}</div>`;
+// A read-only example. Only tutorial navigation is interactive.
+function showHostGuide(dialog, api, t, done) {
+  const portrait = role => api.portrait({role});
+  const role = api.roles.find(job => job.id === 'product');
+  const perks = ['vest','stock','reserve'].map(id=>api.perks.find(perk=>perk.id===id));
+  const pages = [
+    {
+      label:t('模式','Mode'), title:t('先选对战模式','Choose a mode'),
+      body:t('在大厅点「好友开黑」，切到「创建房间」。第一次玩可以选乱斗，每个人各自为战，留到最后就赢。','Open Play with Friends and select Host. Try a free-for-all first. The last player standing wins.'),
+      example:`<div class="hostDuel">${portrait('product')}<b>VS</b>${portrait('qa')}</div>
+        <strong>${t('个人乱斗','Free-for-all')}</strong>`,
+      tip:t('想一起打老板？选「1v5 BOSS 战」，再选「组队挑战 AI BOSS」。也可以自己当 BOSS。','Want to take on the boss together? Choose 1v5 Boss and team up against the AI, or play as the boss yourself.')
+    },
+    {
+      label:t('建房','Host'), title:t('设好限时，创建房间','Set the timer and host'),
+      body:t('先选每次出牌的限时，再点下方「创建房间」。建好后模式会锁定，想换模式要先退出房间。','Set the play timer, then create the room. To switch modes after hosting, leave the room first.'),
+      example:`<strong class="hostNumber">60 ${t('秒','s')}</strong><span>${t('每次出牌限时','Time per play')}</span>`,
+      tip:t('成功出一张牌，计时就会重新开始。超时会自动交接工作。','Each successful play resets the clock. If time runs out, your turn passes automatically.')
+    },
+    {
+      label:t('邀请','Invite'), title:t('邀请好友，锁定席位','Invite friends and start'),
+      body:t('等房间上线，点「复制房号」发给好友。好友在「加入 / 观战」输入四位房号，再点「参战加入」。','When the room is online, use Copy code. Friends enter the four digits under Join / Watch and select Join.'),
+      example:`<strong class="hostNumber">0628</strong><span>${t('示例房号 · 无法加入','Example code only')}</span>`,
+      tip:t('人齐后，房主点「开始对局」。一个人也能开，空位由 AI 补齐。选角开始后，新来的好友只能观战。','The host selects Start game when ready. You can start alone with AI filling empty seats. Late arrivals can only watch.')
+    },
+    {
+      label:t('选角','Role'), title:t('选角色和牌组，确认开局','Choose your role and confirm'),
+      body:t('角色决定天赋，牌组倾向影响抽牌。每个人选好后点「确认选择」。如果改选，记得重新确认。','Your role gives you a talent. Your deck style changes draw odds. Select Confirm pick when ready and confirm again after any changes.'),
+      example:`<div class="hostRole">${portrait(role.id)}<div><strong>${api.localize(role.name)}</strong>
+        <span>${api.localize(role.skill)} · ${t('救火流','Firefighting')}</span></div></div>`,
+      tip:t('全员确认或 120 秒倒计时结束后自动开局。没选角色的玩家会随机获得一个角色。','The game starts when everyone confirms or after 120 seconds. Anyone without a role gets a random one.')
+    },
+    {
+      label:t('海克斯','Perk'), title:t('三选一，准备出牌','Pick one Augment'),
+      body:t('开局会出现三个海克斯。每格可以免费刷新一次，再刷一次要花 1 金币。','Choose one of three Augments. Each slot gets one free reroll. A second reroll costs 1 gold.'),
+      example:`<div class="hostPerks">${perks.map(p=>`<div>${api.gem(p)}<span>${api.localize(p.name)}</span></div>`).join('')}</div>`,
+      tip:t('点「选择此海克斯」锁定强化，等大家选完就能出牌。接下来用固定手牌试试救火流。','Lock in your choice with Take this perk. Play starts once everyone has picked. Next, try a Firefighting combo with a practice hand.')
     }
-    dialog.innerHTML=`<div class="schoolHead"><div><span>${t('新手教程 · 建房篇','TUTORIAL · HOST')}　0${step+1} / 05</span>
-      <h2 id="lessonTitle" tabindex="-1">${t('建房指引','Host guide')} · ${stages[step]}</h2></div>
+  ];
+  function show(index) {
+    const page=pages[index], last=index===pages.length-1;
+    dialog.innerHTML=`<div class="schoolHead"><div>
+      <span>${t('新手教程 · 建房篇','TUTORIAL · HOST')}　0${index+1} / 05</span>
+      <h2 id="lessonTitle" tabindex="-1">${page.title}</h2></div>
       <button data-close aria-label="${t('返回大厅','Back to lobby')}">✕</button></div>
       <div class="schoolBody roomLesson">
-        <ol class="roomPath">${stages.map((title,i)=>`<li ${step===i?'aria-current="step"':''}>${title}</li>`).join('')}</ol>
-        ${content}
+        <ol class="roomPath">${pages.map((p,i)=>`<li ${index===i?'aria-current="step"':''}>${p.label}</li>`).join('')}</ol>
+        <p>${page.body}</p>
+        <div class="hostExample"><small>${t('流程示例','EXAMPLE')}</small>${page.example}</div>
+        <p class="roomNote">${page.tip}</p>
       </div>
       <div class="schoolFoot roomNav">
-        ${step?'<button data-back>'+t('上一步','Back')+'</button>':''}
-        <button data-pass>${t('跳过建房','Skip setup')}</button>
-        ${action?'<button class="go" data-advance>'+action+'</button>':''}
+        <button data-back ${index===0?'disabled':''}>${t('上一步','Back')}</button>
+        ${last?'':`<button data-pass>${t('跳过建房','Skip setup')}</button>`}
+        <button class="go" data-advance>${last?t('学会了，去练出牌','Practice playing'):t('下一步','Next')}</button>
       </div>`;
+    const get=selector=>dialog.querySelector(selector);
     get('[data-close]').onclick=()=>dialog.close();
-    get('[data-pass]').onclick=()=>done('');
-    if(step) get('[data-back]').onclick=()=>show(step-1);
-    if(action) get('[data-advance]').onclick=()=>show(step+1);
-    dialog.querySelectorAll('[data-modepick],[data-side]').forEach(b=>b.onclick=()=>{
-      const nextMode=b.dataset.side ? Number(b.dataset.side) : Number(b.dataset.modepick) ? (mode||1) : 0;
-      if(mode!==nextMode) invited=false;
-      mode=nextMode;
-      show(0,b.hasAttribute('data-side')?'[data-side][aria-pressed=true]':'[data-modepick][aria-pressed=true]');
-    });
-    if(step===1) get('[data-time]').onchange=e=>{limit=Number(e.target.value)};
-    if(step===2 && !invited) get('[data-invite]').onclick=()=>{invited=true;show(2,'[data-advance]')};
-    if(step===3) {
-      get('[data-style]').onchange=e=>{style=Number(e.target.value);get('[data-style-tip]').textContent=styles[style][1]};
-      dialog.querySelectorAll('[data-jobpick]').forEach(b=>b.onclick=()=>{
-        role=Number(b.dataset.jobpick);show(3,'[data-jobpick][aria-pressed=true]');
-      });
-    }
-    if(step===4) {
-      dialog.querySelectorAll('[data-refresh]').forEach((b,i)=>b.onclick=()=>{
-        if(slots[i]<3){slots[i]+=3;show(4,'[data-lock="'+i+'"]')}
-      });
-      dialog.querySelectorAll('[data-lock]').forEach((b,i)=>b.onclick=()=>{
-        done([modes[mode],text(jobs[role].name),styles[style][0],text(perks[slots[i]].name)].join(' · '));
-      });
-    }
-    if(dialog.open) get(focus||'#lessonTitle').focus();
+    if(index) get('[data-back]').onclick=()=>show(index-1);
+    if(!last) get('[data-pass]').onclick=done;
+    get('[data-advance]').onclick=last?done:()=>show(index+1);
+    get('#lessonTitle').focus();
   }
   show(0);
 }
@@ -126,15 +81,14 @@ export function openOfficeTutorial(api) {
   const example = (c, img, name, effect) => `<article><div class="lessonArt">${img}<b>${c.cost}</b></div><h3>${name}</h3><p>${effect}</p></article>`;
   document.body.append(intro);
   intro.onclose = () => intro.remove();
-  const setup = () => rehearseRoom(intro,api,t,rules);
+  const setup = () => showHostGuide(intro,api,t,rules);
   setup();
   intro.showModal();
 
-  function rules(summary) {
+  function rules() {
     intro.innerHTML = header(1, t('玩法说明','How to play')) + `
       <div class="schoolBody">
-        ${summary ? '<div class="schoolResult"><b>✓ '+t('建房演练完成','Room practice complete')+'</b><p data-summary></p><p>'+t('接下来用固定手牌练习救火流，演练选择不会带入教学局。','The drill uses fixed cards. Your setup choices stay in the rehearsal.')+'</p></div>' : ''}
-        <button data-setup>${t('重练建房指引','Practice hosting again')}</button>
+        <button data-setup>${t('回看建房指引','Review hosting')}</button>
         <p>${t('乱斗中，留到最后就赢。BOSS 战中，一名总监对抗五名挑战者，击败对方阵营就赢。','In Brawl, be the last one standing. In Boss, one director faces five challengers. Defeat the other side to win.')}</p>
         <dl>
           <div><dt>${t('心态','Sanity')}</dt><dd>${t('降到 0 就出局。','At zero you’re out.')}</dd></div>
@@ -149,8 +103,7 @@ export function openOfficeTutorial(api) {
         </div>
         <p>${t('打完牌，点「交接工作」结束回合。教学局不限时，可以慢慢试。','Tap Hand Off to end your turn. Take your time in practice.')}</p>
       </div>
-      <div class="schoolFoot"><button data-skip>${t('直接打 AI','Skip to AI')}</button><button data-start class="go">${t('进入教学局 →','Start practice →')}</button></div>`;
-    if(summary) intro.querySelector('[data-summary]').textContent=summary;
+      <div class="schoolFoot"><button data-skip>${t('跳过实战教学','Skip practice')}</button><button data-start class="go">${t('进入教学局 →','Start practice →')}</button></div>`;
     intro.querySelector('[data-setup]').onclick=setup;
     intro.querySelector('#lessonTitle').tabIndex=-1;
     intro.querySelector('#lessonTitle').focus();

@@ -70,46 +70,35 @@ html:lang(en) body.inLesson #handRow:empty:after{content:"No cards left"}
  #lessonOverlay footer{margin-top:3px}
 }
 
-/* Offline room rehearsal inside the tutorial dialog */
+/* Read-only host walkthrough. Keep navigation outside the scrolling body. */
 #shiftSchool .roomLesson{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
 #shiftSchool .roomLesson>*{flex-shrink:0;min-width:0}
 #shiftSchool .roomPath{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:0;list-style:none;margin:0}
-#shiftSchool .roomPath li{border-top:4px solid #67d8be;color:#97e7d6;font-size:13px;text-align:center;padding-top:5px;font-weight:750;overflow-wrap:anywhere}
+#shiftSchool .roomPath li{border-top:4px solid #67d8be;color:#97e7d6;font-size:13px;text-align:center;padding-top:5px;font-weight:750}
 #shiftSchool .roomPath [aria-current]{color:var(--lime);border-color:currentColor}
 #shiftSchool .roomPath [aria-current]~li{color:#afb7d2;border-color:#3e4668}
-#shiftSchool :is(.roomPair,.roomRoles){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#shiftSchool .roomRoles{grid-template-columns:repeat(3,minmax(0,1fr))}
-#shiftSchool :is(.roomPair,.roomRoles) button{background:#232b48;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-width:0;overflow-wrap:anywhere;padding:12px 6px}
-#shiftSchool .roomPair b{font-size:18px}
-#shiftSchool .roomPair small{font-size:13px;font-weight:500;color:#ced6ee}
-#shiftSchool .roomRoles .crewCut{width:72px;max-width:100%;height:auto;aspect-ratio:1}
-#shiftSchool .roomLesson button[aria-pressed=true]{color:var(--lime);background:#293b3d;border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
-#shiftSchool .roomNote,#shiftSchool .roomBrief{border-radius:12px;padding:12px 14px;background:#10152b;color:#d1defc}
-#shiftSchool .roomNote b,#shiftSchool .roomBrief b{color:#83f3d0}
-#shiftSchool .roomBrief{display:grid;gap:12px}
-#shiftSchool .roomLesson label,#shiftSchool .roomCode{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:750}
-#shiftSchool .roomCode strong{display:block;font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:4px;color:var(--lime)}
-#shiftSchool .roomLesson select{font:inherit;max-width:100%;min-height:42px;padding:6px 10px;background:#252c4a;color:#fff;border:1px solid #8897c8;border-radius:9px;cursor:pointer}
-#shiftSchool .roomPerks{display:grid;gap:7px}
-#shiftSchool .roomPerks>div{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:11px;background:#10152b;border-radius:12px}
-#shiftSchool .roomPerks svg{color:#9ab6ff;width:100%;height:auto}
-#shiftSchool .roomPerks p{font-size:13px;color:#cdd8fa}
-#shiftSchool .roomPerks button{padding:8px;font-size:13px}
-#shiftSchool .roomLesson button:disabled{opacity:.68;cursor:default}
+#shiftSchool .hostExample{display:grid;place-items:center;align-content:center;gap:6px;background:radial-gradient(ellipse at top,#354364,#11162c 80%);border:1px solid #414d70;border-radius:13px;padding:12px;text-align:center;min-height:145px}
+#shiftSchool .hostExample small{color:#aebfeb;font-size:11px;letter-spacing:2px;font-weight:750}
+#shiftSchool .hostExample strong{color:var(--lime);font-size:18px}
+#shiftSchool .hostExample span{display:block;font-size:14px;color:#e6ebff}
+#shiftSchool .hostExample .hostNumber{font-size:36px;letter-spacing:4px;font-variant-numeric:tabular-nums}
+#shiftSchool :is(.hostDuel,.hostRole){display:flex;align-items:center;gap:18px}
+#shiftSchool .hostDuel b{color:#fff3a0;font-size:20px;font-style:italic}
+#shiftSchool .hostExample .crewCut{width:80px;height:80px;flex:none}
+#shiftSchool .hostRole{text-align:left;line-height:1.7}
+#shiftSchool .hostPerks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;align-items:start;gap:8px}
+#shiftSchool .hostPerks svg{color:#9ab6ff;width:52px;height:52px}
+#shiftSchool .roomNote{border-left:3px solid #7ceacb;padding:4px 12px;color:#c6ddf2}
 #shiftSchool .roomNav button{min-width:0;overflow-wrap:anywhere}
-#shiftSchool .roomNav [data-pass],#shiftSchool [data-setup]{background:none;border-color:#555f81;color:#cee0ff}
-#shiftSchool button:focus-visible,#shiftSchool select:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
+#shiftSchool .roomNav button:disabled{opacity:.45;cursor:default;filter:none}
+#shiftSchool .roomNav [data-pass],#shiftSchool [data-setup]{background:none;border-color:transparent;color:#cee0ff}
+#shiftSchool button:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
 #shiftSchool #lessonTitle:focus{outline:0}
 @media(max-width:540px){
   #shiftSchool .roomPath li{font-size:12px}
   #shiftSchool .roomNav{gap:6px}
   #shiftSchool .roomNav button{padding:9px 3px;font-size:13px}
-  #shiftSchool .roomPerks>div{grid-template-columns:31px minmax(0,1fr) minmax(0,1.35fr);padding:9px}
-  #shiftSchool .roomPerks>div>div{grid-column:2/4}
-  #shiftSchool .roomPerks [data-refresh]{grid-column:1/3}
-  #shiftSchool .roomRoles{gap:5px}
-  #shiftSchool .roomRoles button{padding:6px 3px;font-size:13px}
-  #shiftSchool .roomRoles .crewCut{width:54px}
+  #shiftSchool .hostExample .crewCut{width:62px;height:62px}
 }
 @media(max-height:450px){
   #shiftSchool .schoolHead,#shiftSchool .schoolFoot{padding:5px 12px}
