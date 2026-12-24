@@ -199,8 +199,8 @@ const glossary = [
    '拦下下一次蓝屏后消失。若未触发，自己下回合开始时失效。生效期间打出明早再办，延后上限再加 2。',
    'Blocks the next Blue Screen until your next turn. Tomorrow can defer 2 more damage while Quiet is active.'],
   ['压力','Stress',/压力|延后|stress|defer|delay|pressure/i,
-   '下次普通受击时，在扣盾前将部分伤害转为压力。延后机会到自己下回合开始失效。已有压力在下回合结束时结算，可提前清理或用盾抵扣。',
-   'Defer part of the next normal hit before Shield. The opportunity expires at your next turn start. Stored Stress is due at that turn’s end. Clear it early or absorb it with Shield.'],
+   '改需求会直接追加压力。明早再办可在扣盾前把下次普通伤害的一部分转成压力，机会保留到自己下回合开始。届时已有压力会在交接时先扣盾再扣心态，可用消化压力提前清理。',
+   'Friday adds Stress directly. Tomorrow defers part of the next normal hit before Shield. The opportunity expires at your next turn start. Stored Stress is due at that turn’s end. Clear it early or absorb it with Shield.'],
   ['蓝屏','Blue Screen',/蓝屏|锁费|blue screen|mana lock/i,
    '下回合开始时减少可用咖啡因，最多减 2 点，至少保留 1 点。结算后清零。总监免疫蓝屏。',
    'At your next turn start, lose up to 2 Caffeine, leaving at least 1. Clears after use. Bosses are immune.'],
@@ -208,7 +208,10 @@ const glossary = [
    '下次受到对手攻击时反击一次。即使护盾挡住了全部伤害，也会触发。对手可以用盾抵挡反击。',
    'Counter the next enemy hit once, even if fully blocked. The attacker’s Shield can absorb the counter.'],
   ['穿透','Pierce',/穿透|无视护盾|pierc|ignore.*shield/i,
-   '直接扣目标心态，绕过顶班、延后和护盾，不消耗目标的盾。','Hit Sanity directly, bypassing Cover, deferral and Shield without consuming Shield.']
+   '直接扣目标心态，绕过顶班、延后和护盾，不消耗目标的盾。','Hit Sanity directly, bypassing Cover, deferral and Shield without consuming Shield.'],
+  ['留痕','Paper Guard',/留痕|偷牌|强制弃牌|paper guard|theft|forced discard/i,
+   '下次被偷牌或强制弃牌时，保住该次涉及的全部手牌。伤害和其他效果照常结算。最多 1 次，自己下回合开始时失效。',
+   'Prevents one theft or forced discard, protecting all cards involved. Other effects still apply. Does not stack. Expires at the start of your turn.']
 ];
 function installTerms() {
   const tips = node('div','wbTip');
