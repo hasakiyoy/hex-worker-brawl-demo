@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>走着走着就三十了 · 妈妈的冬瓜摊</title>
+<style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#201911;color:#fff4db;touch-action:none;font:16px system-ui,sans-serif}#world{width:100vw;height:100dvh;display:block}</style><canvas id=world></canvas>
+<style>
+:root{--paper:#fff2ce;--ink:#312016;--scale:18px}body{user-select:none}button{font:inherit;border:1px solid #ffedbe66;color:var(--paper);background:#372316b8;padding:.58em 1.13em;border-radius:30px;cursor:pointer;transition:.18s}button:hover,button:focus-visible,button.main{background:var(--paper);color:var(--ink)}button.main:hover{background:#ffc379}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#21150960;padding:3vw}#panel{width:min(525px,95vw);max-height:92dvh;overflow:auto;border-radius:14px;padding:clamp(16px,3vw,34px);background:linear-gradient(145deg,#39271bf7,#1d1714f5);border:1px solid #e5ba7561;box-shadow:0 20px 80px #28160550}
+#overlay.start{align-items:end;justify-content:start;background:linear-gradient(20deg,#130c08ed,transparent 68%);padding:5vw}#overlay.start #panel{width:auto;max-width:94vw;background:none;box-shadow:none;border:none;padding:0;text-shadow:0 2px 10px #24170c}
+#overlay.talk{background:linear-gradient(transparent 48%,#27190c66);align-items:end}#overlay.talk #panel{width:min(680px,96vw);padding:20px 26px}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;margin:.28em 0 .45em;letter-spacing:.055em}h1{font-size:clamp(30px,4vw,65px)}h2{font-size:1.44em}p{line-height:1.75;margin:.56em 0 1em;font-size:var(--scale)}small{font-size:13px;color:#edd3ab;letter-spacing:.06em;line-height:1.8}b{color:#ffd387}#buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}#dot,#prompt,#tip,#keys,#ops,#pad,#act{position:fixed}#dot{width:7px;height:7px;border-radius:50%;background:#fff9eb;box-shadow:0 1px 5px #151306;left:50%;top:50%;transform:translate(-50%,-50%)}#prompt,#tip,#keys{left:50%;transform:translateX(-50%);border-radius:21px;background:#24180bb5;padding:6px 15px;font-size:15px;pointer-events:none;text-align:center}
+#prompt{top:54%;white-space:nowrap}#tip{top:5%;width:max-content;max-width:78vw}#keys{bottom:4%;font-size:13px;white-space:nowrap}#ops{right:14px;top:14px;display:flex;gap:6px}#ops button{font-size:14px;padding:.46em .85em}#pad,#act{bottom:10%;display:none;border-radius:50%;background:#32261a6b;border:1px solid #ffedbe77}#pad{left:6%;width:112px;height:112px}#pad i{display:block;margin:35px;width:40px;height:40px;background:#ffefd499;border-radius:50%}#act{right:7%;width:76px;height:76px}#hud[hidden],#overlay[hidden],#tip:empty,#prompt:empty{display:none}
+@media(pointer:coarse){#pad,#act{display:block}#keys{display:none}#tip{top:16%}}
+@media(max-height:510px){#overlay.start{padding:2vw}p{margin:.32em 0}#buttons{margin-top:8px}h1{margin:.14em 0}#panel{padding:14px}button{font-size:14px}}
+input{accent-color:#f7bc71;vertical-align:middle;width:50%}hr{border:0;border-top:1px solid #ffddaa30}#beam{height:7px;background:#d3a25a;position:relative;margin:48px auto;width:82%;transition:transform .3s}#beam:before{content:"◢";position:absolute;top:0;left:48%}#beam i{position:absolute;top:-14px;font-style:normal;color:#ffd372}
+</style>
+<div id=hud hidden><div id=dot></div><div id=prompt></div><div id=tip></div><div id=keys>WASD 走动　·　鼠标环顾　·　E 互动　·　F 找方向　·　J 记忆簿　·　P 暂停</div><div id=ops><button id=guide>指路</button><button id=book>记忆簿</button><button id=pause>暂停</button></div><div id=pad><i></i></div><button id=act>互动</button></div>
+<div id=overlay><div id=panel><small>走着走着就三十了 · 第二章</small><h2>妈妈的冬瓜摊</h2><p id="status">正在加载三维早市…</p><progress></progress><noscript>请用 Safari 或 Chrome 打开网页并允许 JavaScript。</noscript></div></div>
+
+<style>
+html,body{height:100%;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;touch-action:auto}
+body{background:linear-gradient(155deg,#64573a,#281b14)}#world,#hud,#pad,#act{touch-action:none}#world{height:100%;height:100dvh}
+#overlay{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#panel{touch-action:pan-y;max-height:calc(100% - 4px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button{touch-action:manipulation;min-height:44px;-webkit-tap-highlight-color:transparent}
+progress{width:100%;accent-color:#ffca85}
+.touch #pad,.touch #act{display:grid;place-items:center;bottom:calc(env(safe-area-inset-bottom) + 22px);box-shadow:0 3px 15px #20160f30;backdrop-filter:blur(3px)}
+.touch #pad{left:calc(env(safe-area-inset-left) + 25px);width:clamp(98px,22vmin,142px);height:auto;aspect-ratio:1;background:#251d166e;border:2px solid #fff1c8a3}
+.touch #pad i{margin:0;pointer-events:none;width:38%;height:38%;background:#fff4d2d9;box-shadow:0 3px 7px #45291660}
+.touch #act{right:calc(env(safe-area-inset-right) + 25px);width:clamp(78px,17vmin,108px);height:auto;aspect-ratio:1;font-size:18px;background:#ffe3ac;color:#482a18;border:2px solid #fffbdd;font-weight:bold}
+.touch #keys{display:none}.touch #ops{top:calc(9px + env(safe-area-inset-top));right:calc(13px + env(safe-area-inset-right))}
+.touch #tip{top:calc(59px + env(safe-area-inset-top));font-size:14px;line-height:1.5;max-width:85vw;background:#261806c9}
+.touch #overlay.start{padding:max(5vw,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(5vh,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left));background:linear-gradient(12deg,#120b05f7,transparent 77%)}
+.touch #overlay.start small{color:#fff4de}.touch #panel button{min-height:46px}
+.touch #prompt{top:calc(50% + 18px);font-size:16px}.touch #dot{width:9px;height:9px}
+@media(max-height:480px){.touch #tip{top:10px;left:max(12px,env(safe-area-inset-left));transform:none;max-width:49vw}.touch #overlay.start{padding-top:6px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.touch #panel{padding:12px 19px}#beam{margin:29px auto}}
+@media(orientation:portrait){.touch #overlay.start{background:linear-gradient(0deg,#190f08f7,transparent 72%)}.touch h1{font-size:clamp(31px,8vw,54px)}.touch #panel p{font-size:min(1.2em,var(--scale))}}
+</style>
+<script>
+let touchDevice=navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches;
+document.documentElement.classList.toggle('touch',touchDevice);
+function fail(msg){if(window.readyMarket)return;document.getElementById('panel').innerHTML='<h2>早市没能打开</h2><p>'+msg+'</p><button onclick="location.reload()">重新加载</button>'}
+window.addEventListener('error',e=>fail(/WebGL/i.test(e.message)?'需要支持 WebGL 的浏览器。请在 Safari 或 Chrome 中打开。':'请检查网络后重试，或在 Safari 或 Chrome 中打开。'))
+let timeout=setTimeout(()=>fail('加载时间较长，请检查网络后重试。'),30000)
+</script>
+<audio id="a0" preload="none" playsinline src="./0.mp3"></audio><audio id="a1" preload="none" playsinline src="./1.mp3"></audio><audio id="a2" preload="none" playsinline src="./2.mp3"></audio><script defer src="./market.js" onerror="fail('游戏文件没有加载成功，请检查网络并重新加载。')"></script></html>
