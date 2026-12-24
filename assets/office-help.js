@@ -1,3 +1,4 @@
+import { FOCUS, preview, weight } from "./draw-rules.js?v=p1a";
 const byId = id => document.getElementById(id);
 const en = () => document.documentElement.lang === 'en';
 const tr = (zh, english) => en() ? english : zh;
@@ -10,19 +11,28 @@ const node = (tag, cls, text) => {
 };
 const choiceHandlers = new WeakMap();
 const styles = {
-  fire: ['救火流','Firefighting','攒待办','Tasks','治疗 ×⅓','Healing ×⅓',
+  power: ['输出流','Offense','单攻群攻','Attack',
+    '先打任意低费牌，再用机械键盘狂暴输出，基础伤害从 2 变成 6。没有键盘时，先用群攻击穿薄盾，再用单攻收掉残血目标。',
+    'Play any cheap card before Mechanical Keyboard to hit for 6 instead of 2. Without it, soften Shields with area damage, then focus a low target.'],
+  fire: ['救火流','Firefighting','抽牌攒待办','Draw',
     '接下急单 → 拆分需求 → 集中救火。攒到 3 件待办再清空，普通版基础 2 点加 6 点，合计 8 点伤害。可分回合攒。',
     'Rush Order → Break It Down → Fire Drill. Save 3 tasks across turns, then spend them for 2 + 6 base damage.'],
-  team: ['协作流','Teamwork','叠护盾','Shield','护盾 ×1.5　治疗 ×¼','Shield ×1.5 · Healing ×¼',
+  team: ['协作流','Teamwork','叠护盾','Shield',
     '我来顶班 → 同回合共享进度，多抽 1 张。再看自己的盾，至少 3 点时打双人复核，全队额外加盾。单人顶班改为多拿 2 点盾。',
     'Cover a Shift → Share Progress on the same turn to draw one more. At 3+ Shield, follow with Peer Review for team Shield. Solo cover grants 2 extra Shield.'],
-  clock: ['准点下班流','On Time','延后压力','Delay','控制 ×1.5　治疗 ×¼','Control ×1.5 · Healing ×¼',
+  clock: ['准点下班流','On Time','控制减压','Control',
     '准点下班 → 免打扰还在时打明早再办，可延后最多 5 点普通伤害。受击后等到下回合，再用消化压力清掉 3 点。',
     'Clock Out → while Quiet is active, play Tomorrow to delay up to 5 damage. After a hit, clear 3 Stress next turn.'],
-  free: ['自由抽牌','Free Draw','灵活搭配','Flexible','治疗 ×⅓','Healing ×⅓',
-    '抽到回形针弹射时，先花 0 费出牌，再花 1 费打机械键盘狂暴输出。它不是本回合首张牌，基础伤害就从 2 点变成 6 点。',
-    'Play Paper Clip for 0, then Mechanical Keyboard for 1. As a follow-up its base damage goes from 2 to 6.']
+  free: ['自由抽牌','Free Draw','灵活搭配','Flexible',
+    '优先打出带抽牌效果的低费牌。缺防御时用降噪耳机，需要压低对手心态时用工作群@所有人，再根据补到的牌决定下一手。',
+    'Draw behind a Shield with Headphones. Follow with @Everyone for a hit and another draw, then adapt to your hand.']
 };
+function weightLabel(key, pool) {
+  const f = FOCUS[key];
+  if (!f) return tr('自由抽牌 · 类型加成 0%','Free draw · No boost (0%)');
+  const { boost } = preview(key, pool);
+  return tr((key==='fire'?'带抽牌效果的牌':f.zh+'牌')+' · 抽取权重 +'+boost+'%',f.en+' weight +'+boost+'%');
+}
 function deckInfo(key, sets, pool, translate, locked = false) {
   const s = styles[key], deck = sets[key];
   const details = node('details', 'wbDeck');
@@ -36,20 +46,38 @@ function deckInfo(key, sets, pool, translate, locked = false) {
   };
   const body = node('section','wbDeckBody');
   if (locked) body.append(node('p','',tr('本局已发牌。想换倾向，可在下次开局前回大厅调整。','Hand dealt. Change your style in the lobby before the next match.')));
-  const cards = deck?.cards ?? ['office_0','combo_jab','at_all'].map(id => pool.find(c => c.id === id));
-  body.append(node('strong','',tr(s[4],s[5])),
-    node('p','',tr('同档普通牌权重为 1。随机摸牌、洗牌和弃补都看权重。普通或升星效果带治疗时，优先按治疗算。权重不等于概率。','Regular cards in the same tier weigh 1. Weights affect draws, shuffles and swaps. Healing takes priority on mixed cards. Weights are not probabilities.')),
-    node('strong','',deck ? tr('起手 4 张 · 按下列顺序补给','Opening four · supply order') : tr('随机起手 · 以下是示例牌','Random opener · examples only')),
-    node('p','',deck ? tr('第 2、4、6、8 轮依次补下列第 1 至 4 张，之后循环。手牌满时跳过。总监起手另抽 4 次。','Rounds 2, 4, 6 and 8 supply cards 1 to 4 in order, then repeat. Skipped with a full hand. The Boss draws four extra at setup.') :
-      tr('普通角色起手抽 4 次，总监抽 8 次。至少 1 张为 0～1 费。同名普通牌自动合成，没有固定的偶数轮补给。','Draw 4 times, or 8 as Boss. At least one card costs 0–1. Matching base cards merge. No fixed even-round supply.')));
+  const focus = deck?.cards.filter(c=>c.shift===key) || [];
+  const examples = {power:['office_0','combo_jab','office_10','ping'],free:['earphones','at_all','office_1'],fire:['at_all'],team:['earphones'],clock:['mute_mic']};
+  const cards = [...focus,...examples[key].map(id=>pool.find(c=>c.id===id))];
+  const stats = preview(key,pool);
+  const healing = weight({heal:1},key)===3 ? '¼' : '⅓';
+  body.append(node('strong','wbBoost',weightLabel(key,pool)));
+  if (stats) {
+    const sample = node('div','wbOdds');
+    sample.append(node('span','',tr('自由抽牌','Free')+' '+stats.from.toFixed(1)+'%'),
+      node('strong','', '→ '+tr(s[0],s[1])+' '+stats.to.toFixed(1)+'%'),
+      node('em','',tr('提高约 '+stats.points.toFixed(1)+' 个百分点','+'+stats.points.toFixed(1)+' pp')));
+    body.append(sample);
+  }
+  if (stats) body.append(node('p','',tr(
+    '示例按 0～5 费非稀有常规牌池计算，统计获得加成的牌，含升星后符合条件的牌。实际比例随费用、稀有度和可抽牌变化。',
+    'Example: boosted cards among all non-rare cards costing 0–5, including qualifying upgrades. Cost, rarity and availability change the odds.')));
+  body.append(node('p','',tr('治疗牌优先按普通权重的 '+healing+' 计算，不叠加类型加成。','Healing takes priority at '+healing+' of base weight. No stacking.')),
+    node('strong','',tr('随机起手 · 普通角色 4 张，总监 8 张','Random hand · 4 cards, 8 for Boss')),
+    node('p','',tr('起手不重名，至少 1 张为 0～1 费。常规起手、摸牌、洗牌和弃补都按倾向抽取。加成只影响抽牌，不增加伤害。','No duplicate openers. At least one costs 0–1. Regular openers, draws, shuffles and swaps use these weights. Damage stays the same.')));
+  if (focus.length) body.append(node('p','',tr(
+    '起手含 1 张随机专属牌。偶数轮用 1 张随机专属牌替代本轮首抽。三种专属牌发齐前不重复，手牌满时跳过，留到下个偶数轮。',
+    'One random exclusive in the opening hand. On even rounds an exclusive replaces the first draw. No repeats until all three have appeared. A full hand skips the draw without advancing the cycle.')));
+  else body.append(node('p','',tr('全部从常规牌池抽取，没有专属补给。','All draws use the regular pool. No exclusive supply.')));
+  body.append(node('strong','',tr('代表卡牌 · 非固定起手','Examples · not guaranteed')));
   for (const c of cards) {
     const row = node('article','wbExample');
-    row.append(node('i','',String(c.cost)),node('strong','',en()?translate(c.name):c.name),
+    row.append(node('i','',String(c.cost)),node('strong','',(c.shift?tr('专属 · ','Exclusive · '):'')+(en()?translate(c.name):c.name)),
       node('span','wbRule',en()?translate(c.desc):c.desc));
     body.append(row);
   }
-  body.append(node('p','wbCombo',tr(s[6],s[7])));
-  body.append(node('p','wbRule',tr('非 BOSS 对局第 3 轮起，回合摸牌时有至少 18 点护盾、2 点咖啡因、手牌未满且没有固定补给，才可能抽到「反甲·原件退回」。全场只判定一次。','From round 3 outside Boss mode, a turn draw with 18+ Shield, 2+ Caffeine, space in hand and no fixed supply can roll Return to Sender. One roll per match.')));
+  body.append(node('p','wbCombo',tr(s[4],s[5])));
+  body.append(node('p','wbRule',tr('非 BOSS 对局第 3 轮起，回合摸牌时有至少 18 点护盾、2 点咖啡因、手牌未满且本次不是专属补给，才可能抽到「反甲·原件退回」。全场只判定一次。','From round 3 outside Boss mode, a turn draw with 18+ Shield, 2+ Caffeine, space in hand and no exclusive supply can roll Return to Sender. One roll per match.')));
   details.append(summary,body);
   return details;
 }
@@ -71,7 +99,7 @@ export function renderChoices(box, key, select, sets, pool, translate) {
   }
   const info = deckInfo(key,sets,pool,translate);
   info.open = !!open;
-  const weights = node('p','wbWeights',tr(styles[key][4],styles[key][5]));
+  const weights = node('p','wbWeights',weightLabel(key,pool));
   weights.translate = false;
   box.replaceChildren(title, options, weights, info);
   box.onclick = ev => {

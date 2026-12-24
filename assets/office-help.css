@@ -46,3 +46,17 @@
 .wbTip[hidden],.wbReplay[hidden]{display:none!important}
 #statusDialog .wbTip{margin:0}
 :is(#shiftBox,#soloBrief) .wbDeck summary:focus-visible,.wbStep button:focus-visible,.wbReplay:focus-visible,.wbGloss button:focus-visible{outline:2px solid #dfff65;outline-offset:2px}
+#shiftBox .dayOptions{grid-template-columns:repeat(5,minmax(0,1fr))}
+#shiftBox .dayOptions button{min-width:0;overflow-wrap:anywhere}
+#shiftBox .wbDeck .wbOdds,#soloBrief .wbDeck .wbOdds{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;border:0;background:#ffffff09;border-radius:8px;padding:9px 10px;margin:7px 0;font-variant-numeric:tabular-nums}
+.wbOdds em{font-weight:700;font-size:12px;color:#98f4d6;font-style:normal}
+:is(#shiftBox,#soloBrief) .wbDeck .wbBoost{font-weight:850;font-size:15px}
+#shiftBox p.wbWeights{font-weight:750;color:#a8f4dd}
+#shiftBox{container-type:inline-size}
+@container (max-width:565px){
+  #shiftBox .dayOptions{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #shiftBox .dayOptions button{grid-column:span 2;min-height:40px}
+  #shiftBox .dayOptions button:nth-last-child(-n+2){grid-column:span 3}
+  #shiftBox .dayOptions small{display:none}
+  #shiftBox .dayOptions button span{display:none}
+}
