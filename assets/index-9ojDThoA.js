@@ -197,4 +197,4 @@ installHelp({
   state: () => ({shift: G()?.shift ?? l.shift})
 });
 
-import { installTable } from "./table.js?v=corners1";
+import { installTable } from "./table.js?v=swipe1";

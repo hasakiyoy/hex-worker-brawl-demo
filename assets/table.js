@@ -30,6 +30,147 @@ function active(p) {
       return { key, icon, count, label: title + ' ' + count, description: row[en() ? 4 : 3] };
     });
 }
+// Keep native touch scrolling. Extra space between pages keeps whole badges
+// together and leaves room for the sticky arrows only where they are needed.
+function installStrip(bar) {
+  let page = 0,
+    pages = [],
+    session,
+    drag;
+  const back = el('button', 'effectArrow back', '‹');
+  const next = el('button', 'effectArrow next', '›');
+  bar.prepend(back);
+  bar.append(next);
+  for (const arrow of [back, next]) {
+    arrow.type = 'button';
+    arrow.translate = false;
+    arrow.setAttribute('aria-controls', bar.id);
+    arrow.onclick = (e) => {
+      e.stopPropagation();
+      move(arrow === back ? -1 : 1);
+    };
+  }
+  function indicate() {
+    back.disabled = page === 0;
+    next.disabled = page >= pages.length - 1;
+  }
+  function move(delta) {
+    page = Math.max(0, Math.min(pages.length - 1, page + delta));
+    bar.scrollLeft = page * bar.clientWidth;
+    indicate();
+  }
+  function layout(game = session) {
+    const width = bar.clientWidth;
+    if (!width) return;
+    const gap = parseFloat(getComputedStyle(bar).columnGap);
+    const edge = back.offsetWidth + gap;
+    const badges = [...bar.querySelectorAll('.hudEffect,#moMode,.aug-badge,#moPerks > span')].filter(
+      (node) => node.offsetWidth,
+    );
+    badges.forEach((node, index) => node.classList.toggle('firstBadge', !index));
+    const items = badges.map((node) => ({
+      node,
+      key: node.dataset.effect || node.id || 'perk-' + node.textContent,
+      width: node.getBoundingClientRect().width,
+    }));
+    const anchor = game === session && page > 0 && pages[page]?.[0];
+    const atEnd = anchor && page === pages.length - 1;
+    session = game;
+    pages = [[]];
+    let remaining = items.reduce((sum, item) => sum + gap + item.width, -gap);
+    let x = 0;
+    for (const { node, key, width: size } of items) {
+      // The last page needs no forward arrow. Do not reserve its space.
+      const limit = x + remaining <= width ? width : width - edge;
+      // Keep the talent and augments together if they fit on the next page.
+      const newGroup =
+        node.matches('#moPerks > :first-child,.myTalent') &&
+        x + remaining > width &&
+        remaining + edge <= width;
+      const wrap = x > 0 && (x + size > limit || newGroup);
+      node.style.marginLeft = wrap ? width - x + edge + 'px' : '';
+      node.style.marginRight = '';
+      if (wrap) {
+        pages.push([]);
+        x = edge;
+      }
+      node.classList.toggle('pageStart', wrap);
+      pages.at(-1).push(key);
+      x += size + gap;
+      remaining -= size + gap;
+    }
+    if (pages.length > 1) badges.at(-1).style.marginRight = Math.max(0, width - x + gap) + 'px';
+    bar.classList.toggle('paged', pages.length > 1);
+    const found = anchor ? pages.findIndex((keys) => keys.includes(anchor)) : 0;
+    if (atEnd) page = pages.length - 1;
+    else if (found >= 0) page = found;
+    if (!drag?.active) move(0);
+  }
+  bar.addEventListener(
+    'scroll',
+    () => {
+      if (!drag && bar.clientWidth) {
+        page = Math.round(bar.scrollLeft / bar.clientWidth);
+        indicate();
+      }
+    },
+    { passive: true },
+  );
+  // A short click still opens a status. Only capture the mouse after it moves.
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button || pages.length < 2) return;
+    drag = { id: e.pointerId, x: e.clientX, left: bar.scrollLeft };
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== drag?.id || !(e.buttons & 1)) return;
+    const dx = drag.x - e.clientX;
+    if (!drag.active) {
+      if (Math.abs(dx) < 5) return;
+      drag.active = true;
+      bar.setPointerCapture(e.pointerId);
+      bar.classList.add('dragging');
+    }
+    bar.scrollLeft = drag.left + dx;
+  });
+  function finish(e) {
+    if (e.pointerId !== drag?.id) return;
+    const { active, x } = drag;
+    drag = null;
+    if (!active) return;
+    bar.classList.remove('dragging');
+    const dx = x - e.clientX;
+    move(e.type === 'pointerup' && Math.abs(dx) > 12 ? Math.sign(dx) : 0);
+  }
+  // Release outside the strip must also end a pending drag.
+  window.addEventListener('pointerup', finish, true);
+  window.addEventListener('pointercancel', finish, true);
+  bar.addEventListener('lostpointercapture', finish);
+  let lastWheel = -Infinity;
+  bar.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || pages.length < 2) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta || (delta < 0 ? back : next).disabled) return;
+      e.preventDefault();
+      if (e.timeStamp - lastWheel > 150) move(Math.sign(delta));
+      lastWheel = e.timeStamp;
+    },
+    { passive: false },
+  );
+  const sizing = new ResizeObserver(() => layout());
+  sizing.observe(bar);
+  for (const group of bar.querySelectorAll('.hudEffects,#moPerks,#meAugmentsStrip'))
+    sizing.observe(group);
+  function labels() {
+    back.setAttribute('aria-label', text('上一组状态', 'Previous effects'));
+    next.setAttribute('aria-label', text('下一组状态', 'Next effects'));
+  }
+  labels();
+  document.addEventListener('language-updated', labels);
+  return layout;
+}
+
 export function installTable({ role, enemy, translate, portrait, teamName }) {
   const arena = $('arenaView'),
     log = $('roundLog'),
@@ -52,36 +193,6 @@ export function installTable({ role, enemy, translate, portrait, teamName }) {
   const sides = [players, log];
   // A vote needs its own row even when the clock and team scores are visible.
   arena.querySelector('.board').append(arena.querySelector('.tools .votePanel'));
-  // Reveal new status effects first and allow swiping to reach every badge.
-  const fadeEdge = (bar) => {
-    const left = bar.scrollLeft > 2,
-      right = bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 2;
-    bar.classList.toggle('canScrollBack', left);
-    bar.classList.toggle('canScrollNext', right);
-  };
-  const bars = [$('deskSelf'), $('phoneSelf')];
-  const sizing = new ResizeObserver(() => bars.forEach(fadeEdge));
-  for (const bar of bars) {
-    sizing.observe(bar);
-    bar.addEventListener('scroll', () => fadeEdge(bar), { passive: true });
-    bar.addEventListener(
-      'wheel',
-      (event) => {
-        if (
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.deltaX ||
-          !event.deltaY ||
-          bar.scrollWidth <= bar.clientWidth
-        )
-          return;
-        const old = bar.scrollLeft;
-        bar.scrollLeft += event.deltaY;
-        if (old !== bar.scrollLeft) event.preventDefault();
-      },
-      { passive: false },
-    );
-  }
   const mode = $('moMode');
   $('phoneSelf').prepend(mode);
   const ribbon = el('div', 'deskRibbon');
@@ -183,6 +294,7 @@ export function installTable({ role, enemy, translate, portrait, teamName }) {
   });
   $('deskSelf').prepend(strips[0]);
   $('phoneSelf').prepend(strips[1]);
+  const arrange = [$('deskSelf'), $('phoneSelf')].map(installStrip);
   for (const option of $('moPace').options) option.textContent = option.value + '×';
 
   let game,
@@ -312,14 +424,7 @@ export function installTable({ role, enemy, translate, portrait, teamName }) {
       arena.querySelector('.vitals').hidden = !me;
     }
     effectPanel(strips[+phone], me);
-    const bar = bars[+phone],
-      keys = Array.from(strips[+phone].children, (b) => b.dataset.effect).join(' ');
-    if (bar.dataset.effects !== keys || bar.dataset.session !== String(g.game)) {
-      bar.scrollLeft = 0;
-      bar.dataset.effects = keys;
-      bar.dataset.session = g.game;
-    }
-    fadeEdge(bar);
+    arrange[+phone](g.game);
     if (phone && root.matches('.picking'))
       strips[1].querySelectorAll('button').forEach((b) => (b.disabled = true));
     root.classList.remove('pointing');
@@ -431,7 +536,10 @@ export function installTable({ role, enemy, translate, portrait, teamName }) {
   }).observe(arena, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('language-updated', () => {
     close();
-    if (self) effectPanel(strips[+mobile], self);
+    if (self) {
+      effectPanel(strips[+mobile], self);
+      arrange[+mobile]();
+    }
   });
   return {
     playerRow,

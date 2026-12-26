@@ -945,19 +945,23 @@ body.inLesson :is(#openReports, #moReports, #moPlayers, #openPerks, .hudEffects,
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: 6px;
+  --badge-gap: 5px;
+  --arrow: 24px;
+  gap: var(--badge-gap);
   white-space: nowrap;
   overflow: auto hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #6e7599 transparent;
+  scrollbar-width: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-x pinch-zoom;
   overscroll-behavior-inline: contain;
   padding: 1px 0;
 }
-#arenaView .ownEffects :is(#meAugmentsStrip, #moPerks) {
+#arenaView .ownEffects :is(#meAugmentsStrip, #moPerks, .hudEffects) {
   align-items: center;
   margin: 0;
   display: flex;
-  gap: 5px;
+  gap: var(--badge-gap);
   flex-wrap: nowrap;
   flex-shrink: 0;
   overflow: visible;
@@ -995,10 +999,6 @@ body.inLesson :is(#openReports, #moReports, #moPlayers, #openPerks, .hudEffects,
 }
 #arenaView .hudEffect strong {
   font-variant-numeric: tabular-nums;
-}
-#arenaView #deskSelf .hudEffects:not(:empty) + #meAugmentsStrip {
-  padding-left: 7px;
-  border-left: 1px solid #686d8e;
 }
 #arenaView .deskRibbon,
 #arenaView #openOffice .flowHead {
@@ -1291,6 +1291,7 @@ body.inLesson :is(#openReports, #moReports, #moPlayers, #openPerks, .hudEffects,
   padding: 4px 6px;
 }
 #arenaView #moDock .handStatus {
+  container-type: inline-size;
   flex: none;
   gap: 5px;
   padding: 0 6px 4px;
@@ -1298,11 +1299,8 @@ body.inLesson :is(#openReports, #moReports, #moPlayers, #openPerks, .hudEffects,
 }
 #arenaView #phoneSelf {
   grid-area: buff;
-  scrollbar-width: none;
-  gap: 4px;
-}
-#arenaView #phoneSelf :is(#moPerks, .hudEffects) {
-  gap: 4px;
+  --badge-gap: 4px;
+  container-type: inline-size;
 }
 #arenaView #moPerks span {
   font-size: 11px;
@@ -1531,18 +1529,59 @@ body.inLesson #arenaView #openOffice #moTurn {
 #arenaView #phoneSelf .hudEffect .effectIcon {
   font-size: 15px;
 }
+#arenaView .ownEffects.paged {
+  scroll-snap-type: x mandatory;
+  cursor: grab;
+}
+#arenaView .ownEffects.dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+#arenaView .ownEffects .firstBadge,
+#arenaView .ownEffects .pageStart {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+#arenaView .ownEffects .pageStart {
+  scroll-margin-left: calc(var(--arrow) + var(--badge-gap));
+}
+#arenaView .ownEffects .effectArrow {
+  position: sticky;
+  flex: none;
+  z-index: 1;
+  width: var(--arrow);
+  min-width: 0;
+  height: 29px;
+  padding: 0;
+  color: #a8ffef;
+  font: 700 21px/1 system-ui;
+  border-radius: 7px;
+  background: #1f3b50;
+  border: 1px solid #528c93;
+  cursor: pointer;
+}
+#arenaView .ownEffects .effectArrow.back {
+  left: 0;
+  margin-right: calc(-1 * (var(--arrow) + var(--badge-gap)));
+}
+#arenaView .ownEffects .effectArrow.next {
+  right: 0;
+  margin-left: calc(-1 * (var(--arrow) + var(--badge-gap)));
+}
+#arenaView .ownEffects .effectArrow:disabled {
+  visibility: hidden;
+}
+#arenaView .ownEffects .effectArrow:focus-visible {
+  outline: 2px solid #dcff74;
+  outline-offset: -2px;
+}
 #arenaView #phoneSelf #moPerks span {
-  max-width: 38vw;
-  overflow: hidden;
-  display: block;
-  text-overflow: ellipsis;
-  line-height: 23px;
-}
-#arenaView #phoneSelf #moPerks span:only-child {
-  max-width: 100%;
-}
-#arenaView #phoneSelf #moPerks {
-  padding-right: 3px;
+  max-width: calc(100cqw - 2 * (var(--arrow) + var(--badge-gap)));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 12px;
+  text-align: center;
+  text-wrap: balance;
 }
 #arenaView #openOffice .moTop:has(.orderToggle[aria-expanded='true']) {
   padding-bottom: 49px;
@@ -1601,24 +1640,6 @@ body.inLesson #arenaView #openOffice #moTurn {
   }
 }
 
-#arenaView .ownEffects.canScrollNext {
-  --edge-right: transparent;
-}
-#arenaView .ownEffects.canScrollBack {
-  --edge-left: transparent;
-}
-#arenaView .ownEffects:is(.canScrollNext, .canScrollBack) {
-  mask-image: linear-gradient(
-    to right,
-    var(--edge-left, #000),
-    #000 15px,
-    #000 calc(100% - 15px),
-    var(--edge-right, #000)
-  );
-}
-#arenaView #phoneSelf {
-  container-type: inline-size;
-}
 @container (min-width:160px) {
   html:lang(zh-CN) #arenaView #phoneEffects .hudEffect .effectName {
     display: inline;
@@ -1671,5 +1692,61 @@ body.inLesson #arenaView #openOffice #moTurn {
   }
   #arenaView #moDock .handStatus #moWallet .energy {
     font-size: 13px;
+  }
+}
+
+@container (max-width: 345px) {
+  #arenaView #moDock .handStatus #moWallet > b {
+    padding-inline: 3px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  #arenaView #moDock .handStatus #moWallet > b.energy {
+    font-size: 13px;
+  }
+}
+@container (max-width: 310px) {
+  #arenaView #moDock .handStatus #moWallet {
+    gap: 3px;
+  }
+  #arenaView #moDock .handStatus #moWallet > b::before {
+    font-size: 10px;
+    border-width: 1px;
+  }
+}
+@container (max-width: 290px) {
+  html:lang(en) #arenaView #moDock .handStatus #moWallet > b {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  #arenaView #moDock .handStatus #moWallet > b.energy {
+    font-size: 12px;
+  }
+}
+@container (max-width: 148px) {
+  #arenaView #phoneSelf :is(.effectArrow, .pageStart, #moPerks span) {
+    --arrow: 20px;
+  }
+  #arenaView #phoneSelf #moPerks span {
+    padding-inline: 3px;
+  }
+}
+@container (max-width: 108px) {
+  #arenaView #phoneSelf .hudEffect {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+}
+/* End badges need only one arrow. Keep long translated names readable. */
+#arenaView #phoneSelf #moPerks span:is(:last-child, .firstBadge) {
+  max-width: calc(100cqw - var(--arrow) - var(--badge-gap));
+}
+#arenaView #phoneSelf #moPerks span.firstBadge:last-child {
+  max-width: 100cqw;
+}
+@container (max-width: 115px) {
+  html:lang(en) #arenaView #phoneSelf #moPerks span {
+    font-size: 10px;
+    padding-inline: 2px;
   }
 }
