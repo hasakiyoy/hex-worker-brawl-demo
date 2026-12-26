@@ -1,5 +1,5 @@
 // View-only controls. Keep the engine’s seat selection, visibility and actions.
-import { glossary } from './office-help.js?v=table1';
+import { glossary } from './office-help.js?v=corners1';
 const $ = (id) => document.getElementById(id);
 const en = () => document.documentElement.lang === 'en';
 const text = (a, b) => (en() ? b : a);
@@ -30,7 +30,7 @@ function active(p) {
       return { key, icon, count, label: title + ' ' + count, description: row[en() ? 4 : 3] };
     });
 }
-export function installTable({ role, enemy, translate }) {
+export function installTable({ role, enemy, translate, portrait, teamName }) {
   const arena = $('arenaView'),
     log = $('roundLog'),
     list = $('battleLog');
@@ -44,25 +44,126 @@ export function installTable({ role, enemy, translate }) {
   pool.id = 'openPerks';
   pool.dataset.en = 'Augments';
   pool.popoverTargetElement = panel;
-  $('effects').after(pool);
-  function fitReports() {
-    if (!arena.hasAttribute('data-phone') || arena.classList.contains('hidden')) return;
-    const space = $('moSpace').getBoundingClientRect();
-    arena.style.setProperty('--report-right', Math.max(8, innerWidth - space.right + 8) + 'px');
-    arena.style.setProperty('--report-width', Math.max(0, space.width - 16) + 'px');
-    arena.style.setProperty(
-      '--report-height',
-      Math.max(0, space.bottom - 22 - $('openOffice').getBoundingClientRect().top) + 'px',
+  $('pace').after(pool);
+  // Anchor to the playable area. Both drawer triggers stay reachable above it.
+  const players = $('statusDialog'),
+    field = $('field'),
+    phoneSpace = $('moSpace');
+  const sides = [players, log];
+  // A vote needs its own row even when the clock and team scores are visible.
+  arena.querySelector('.board').append(arena.querySelector('.tools .votePanel'));
+  // Reveal new status effects first and allow swiping to reach every badge.
+  const fadeEdge = (bar) => {
+    const left = bar.scrollLeft > 2,
+      right = bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 2;
+    bar.classList.toggle('canScrollBack', left);
+    bar.classList.toggle('canScrollNext', right);
+  };
+  const bars = [$('deskSelf'), $('phoneSelf')];
+  const sizing = new ResizeObserver(() => bars.forEach(fadeEdge));
+  for (const bar of bars) {
+    sizing.observe(bar);
+    bar.addEventListener('scroll', () => fadeEdge(bar), { passive: true });
+    bar.addEventListener(
+      'wheel',
+      (event) => {
+        if (
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.deltaX ||
+          !event.deltaY ||
+          bar.scrollWidth <= bar.clientWidth
+        )
+          return;
+        const old = bar.scrollLeft;
+        bar.scrollLeft += event.deltaY;
+        if (old !== bar.scrollLeft) event.preventDefault();
+      },
+      { passive: false },
     );
   }
-  for (const pane of [panel, log])
+  const mode = $('moMode');
+  $('phoneSelf').prepend(mode);
+  const ribbon = el('div', 'deskRibbon');
+  const banner = $('turnBanner');
+  banner.before(ribbon);
+  const center = el('div', 'turnCenter');
+  center.append(banner, $('selfHandArea').querySelector('.playTimer'));
+  ribbon.append($('effects'), center, $('openReports'));
+  function fitReports() {
+    if (arena.classList.contains('hidden')) return;
+    const phone = arena.hasAttribute('data-phone');
+    const rect = (phone ? phoneSpace : field).getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    for (const pane of [players, log, panel]) {
+      const left = pane === players;
+      const side = left ? 'left' : 'right';
+      pane.style[side] = Math.max(0, (left ? rect.left : innerWidth - rect.right) + 3) + 'px';
+      pane.style.top = rect.top + 3 + 'px';
+      pane.style.maxHeight = Math.max(0, rect.height - 6) + 'px';
+      pane.style.width = Math.min(rect.width - 6, left ? 380 : 410) + 'px';
+    }
+  }
+  for (const pane of [panel, ...sides]) {
     pane.addEventListener('beforetoggle', (e) => {
-      if (e.newState === 'open') {
+      const show = e.newState === 'open';
+      for (const trigger of arena.querySelectorAll('.sideTab[popovertarget="' + pane.id + '"]'))
+        trigger.setAttribute('aria-expanded', String(show));
+      if (show) {
         close();
+        $('moMenu').hidden = true;
         fitReports();
       }
     });
-  new ResizeObserver(fitReports).observe($('moSpace'));
+  }
+  const bounds = new ResizeObserver(fitReports);
+  for (const area of [field, phoneSpace]) bounds.observe(area);
+  window.addEventListener('resize', fitReports);
+  for (const trigger of arena.querySelectorAll('.sideTab'))
+    trigger.setAttribute('aria-expanded', 'false');
+  function hideDrawers() {
+    for (const pane of [...sides, panel]) if (pane.matches(':popover-open')) pane.hidePopover();
+  }
+  const local = (s) => (en() ? translate(s) : s);
+  function playerRow(row, p, session, job, title) {
+    const item = el('div', 'playerSummary');
+    item.translate = false;
+    const face = el('span', 'playerIcon');
+    face.innerHTML = portrait(p);
+    const id = el('div', 'playerIdentity');
+    const moving = session.players[session.activeIdx] === p && !session.winnerId;
+    row.classList.toggle('isActing', moving);
+    row.classList.toggle('isOut', p.hp <= 0);
+    const name = el('strong', '', p.name);
+    const jobLine = [p.team ? local(teamName(p.team)) : '', local(job.name), title && local(title)]
+      .filter(Boolean)
+      .join(' · ');
+    id.append(name, el('small', '', jobLine));
+    item.append(face, id);
+    if (moving || p.hp <= 0 || p === self || p.auto)
+      item.append(
+        el(
+          'b',
+          'playerMark',
+          p.hp <= 0
+            ? text('已淘汰', 'Out')
+            : moving
+              ? text('行动中', 'Acting')
+              : p === self
+                ? text('我', 'You')
+                : text('托管中', 'Auto'),
+        ),
+      );
+    const numbers = el('div', 'playerNumbers');
+    numbers.translate = false;
+    numbers.append(
+      el('span', '', text('心态 ', 'HP ') + p.hp + '/' + p.maxHp),
+      el('span', '', text('护盾 ', 'Shield ') + (p.shield || 0)),
+      el('span', '', text('咖啡因 ', 'Caffeine ') + p.mana + '/' + p.maxMana),
+      el('span', '', text('手牌 ', 'Cards ') + (p.handCount ?? p.hand?.length ?? 0)),
+    );
+    row.prepend(item, numbers);
+  }
   panel.addEventListener('beforetoggle', (e) => (perks.open = e.newState === 'open'));
   perks.addEventListener('toggle', () => {
     if (!perks.open) panel.hidePopover();
@@ -80,8 +181,8 @@ export function installTable({ role, enemy, translate }) {
     row.translate = false;
     return row;
   });
-  arena.querySelector('.tools').append(strips[0]);
-  $('moTurn').append(strips[1]);
+  $('deskSelf').prepend(strips[0]);
+  $('phoneSelf').prepend(strips[1]);
   for (const option of $('moPace').options) option.textContent = option.value + '×';
 
   let game,
@@ -183,7 +284,14 @@ export function installTable({ role, enemy, translate }) {
         ),
       });
     for (const item of all) {
-      const b = el('button', 'hudEffect', item.icon + ' ' + item.count);
+      const b = el('button', 'hudEffect');
+      const count = String(item.count);
+      b.append(
+        el('span', 'effectIcon', item.icon),
+        el('span', 'effectName', item.label.slice(0, item.label.length - count.length).trim()),
+      );
+      if (count) b.append(el('strong', '', count));
+      b.title = item.label;
       b.setAttribute('aria-label', item.label);
       b.dataset.effect = item.key;
       b.onclick = () => open(null, true, item);
@@ -192,11 +300,26 @@ export function installTable({ role, enemy, translate }) {
   }
   function decorate(root, g, me, turn) {
     close();
+    if (game?.game !== g.game || mobile !== (root.id === 'moFloor') || g.winnerId) hideDrawers();
     game = g;
     self = me;
     const phone = root.id === 'moFloor';
     mobile = phone;
+    arena.toggleAttribute('data-watching', !me);
+    if (phone) mode.hidden = !!me && !me.auto;
+    if (!phone) {
+      $('deskSelf').hidden = !me;
+      arena.querySelector('.vitals').hidden = !me;
+    }
     effectPanel(strips[+phone], me);
+    const bar = bars[+phone],
+      keys = Array.from(strips[+phone].children, (b) => b.dataset.effect).join(' ');
+    if (bar.dataset.effects !== keys || bar.dataset.session !== String(g.game)) {
+      bar.scrollLeft = 0;
+      bar.dataset.effects = keys;
+      bar.dataset.session = g.game;
+    }
+    fadeEdge(bar);
     if (phone && root.matches('.picking'))
       strips[1].querySelectorAll('button').forEach((b) => (b.disabled = true));
     root.classList.remove('pointing');
@@ -304,14 +427,14 @@ export function installTable({ role, enemy, translate }) {
     if (!arena.classList.contains('hidden')) return;
     latest = game = self = null;
     close();
-    log.hidePopover();
-    panel.hidePopover();
+    hideDrawers();
   }).observe(arena, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('language-updated', () => {
     close();
     if (self) effectPanel(strips[+mobile], self);
   });
   return {
+    playerRow,
     desktop(g, me, turn) {
       latest = [g, me, turn];
       if (!arena.hasAttribute('data-phone')) this.restore();

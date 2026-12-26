@@ -8,13 +8,13 @@
     <!-- GitHub Pages loads native modules. Pin changed dependencies across cached importers. -->
     
     <script defer src="./peerjs.min.js"></script>
-  <script type="module" crossorigin src="./assets/index-9ojDThoA.js?v=table1"></script>
+  <script type="module" crossorigin src="./assets/index-9ojDThoA.js?v=corners1"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DhpLmLTc.css?v=lobby2">
   <link rel="stylesheet" href="./assets/driver-1.14.0/driver.css">
   <link rel="stylesheet" href="./assets/tutorial.css?v=driver1">
   <link rel="stylesheet" href="./assets/area-feedback.css">
   <link rel="stylesheet" href="./assets/office-help.css?v=trade1">
-  <link rel="stylesheet" href="./assets/table.css?v=1">
+  <link rel="stylesheet" href="./assets/table.css?v=corners1">
 </head>
   <body>
     
@@ -313,15 +313,16 @@
       <!-- ARENA VIEW -->
       <div class="arena hidden" id="arenaView">
         <div class="board">
+          <div class="ownEffects" id="deskSelf">
+            <div class="augments-strip" id="meAugmentsStrip"></div>
+          </div>
           <div id="score"></div>
           <div class="tools">
             <select class="battleSpeed" id="pace" aria-label="战斗倍速"></select>
-            <button class="btn btn-ghost" id="effects">状态</button>
             <button class="btn btn-ghost hidden" id="retryRoom">重新连接</button
             ><button class="btn btn-primary hidden" id="returnSeat">接回操作</button
             ><button id="autoPlay"></button>
             <button id="chatSwitch" aria-controls="chatDock" class="btn btn-ghost">💬 公屏</button>
-            <button id="openReports" class="btn btn-ghost" popovertarget="roundLog" data-en="Battle log">本局战报</button>
             <button id="battleMore" class="btn btn-ghost" popovertarget="battleMenu">更多</button>
             <div id="battleMenu" popover="auto">
               <button id="records" class="btn btn-ghost">对局历史</button>
@@ -332,12 +333,17 @@
             </div>
             <div id="deskFlow" hidden></div>
           </div>
+          <div class="vitals">
+            <span class="energy"><span>咖啡因</span> <strong id="meMana"></strong></span>
+            <b id="money" tabindex="0"></b>
+            <span hidden id="meHp"></span><span hidden id="meShield"></span>
+          </div>
         </div>
         <div id="guideSlot"></div>
-        <aside class="battleSide" popover="auto" id="roundLog" aria-label="本局战报">
+        <aside class="battleSide" popover="auto" id="roundLog" aria-label="实时战况">
           <div class="log-box">
             <div class="log-title">
-              <strong data-en="Battle log">本局战报</strong>
+              <strong data-en="Live log">实时战况</strong>
               <button id="filterLog" aria-pressed="false">只看关键</button>
               <button id="openHistory" data-en="Search history">查历史</button>
               <button popovertarget="roundLog" popovertargetaction="hide" aria-label="关闭">×</button>
@@ -348,6 +354,8 @@
         <div class="battlefield">
           <section class="core">
             <div class="tableau">
+              <button id="effects" class="sideTab statusTab" popovertarget="statusDialog" aria-controls="statusDialog" data-en="Players">玩家状态</button>
+              <button id="openReports" class="sideTab reportTab" popovertarget="roundLog" aria-controls="roundLog" data-en="Live log">实时战况</button>
               <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
               <div id="field"></div>
               <div class="last-played-wrap" id="lastPlayedWrap"></div>
@@ -420,14 +428,6 @@
         <!-- Hand Cards (Hidden in pure spectator mode) -->
         <div class="hand-area" id="selfHandArea">
           <div class="hand-controls">
-            <div class="deskReadout">
-              <div class="vitals">
-                <span class="energy"><span>咖啡因</span> <strong id="meMana"></strong></span>
-                <b id="money" tabindex="0"></b>
-                <span hidden id="meHp"></span><span hidden id="meShield"></span>
-              </div>
-              <div class="augments-strip" id="meAugmentsStrip"></div>
-            </div>
             <div class="hand-buttons">
               
               
@@ -674,10 +674,13 @@
         <button class="btn btn-primary" type="button" id="confirmConcede">确认投降</button>
       </form>
     </dialog>
-    <dialog id="statusDialog">
-      <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>
+    <aside id="statusDialog" popover="auto" aria-labelledby="statusHeading">
+      <div class="playerHeading">
+        <strong id="statusHeading" data-en="Player status">玩家状态</strong>
+        <button popovertarget="statusDialog" popovertargetaction="hide" aria-label="关闭">×</button>
+      </div>
       <div id="statusList"></div>
-    </dialog>
+    </aside>
     <div id="workStart" hidden role="status"><section>
       <div id="workPortrait"></div><b id="workRole"></b><h2>今日工作即将开始</h2><strong id="workSeconds"></strong>
     </section></div>

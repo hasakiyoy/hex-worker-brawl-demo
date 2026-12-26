@@ -183,7 +183,7 @@ function installTerms() {
   }
   function lookup(target) {
     if (!(target instanceof Element) || document.body.classList.contains('inLesson')) return;
-    const el = target.closest('[data-gloss],.wbRule,.wbCombo,.effectTag,.vitals .armor,#moWallet .armor,.seatShield,.buff-badge,.debuff-badge,.moStatus,#statusList .source,#statusList article>div:not(.power),.hex-desc,#jobDesc');
+    const el = target.closest('[data-gloss],.wbRule,.wbCombo,.effectTag,.vitals .armor,#moWallet .armor,.seatShield,.buff-badge,.debuff-badge,.moStatus,#statusList .source,#statusList article>div:not(.power,.playerNumbers,.playerSummary),#statusList .playerNumbers span:nth-child(2),.hex-desc,#jobDesc');
     if (!el) return;
     const text = el.matches('.armor,.seatShield') ? '护盾' : el.textContent.split('←')[0];
     const found = el.hasAttribute('data-gloss') ? [glossary[el.dataset.gloss]] :
@@ -193,7 +193,7 @@ function installTerms() {
   function show({el,found}) {
     close();
     anchor = el;
-    const parent = el.closest('dialog[open]') || document.body;
+    const parent = el.closest('dialog[open],#statusDialog:popover-open') || document.body;
     if (tips.parentNode !== parent) parent.append(tips);
     tips.replaceChildren();
     for (const [zh,eng,,a,b] of found) tips.append(node('strong','',tr(zh,eng)),node('p','',tr(a,b)));
@@ -234,6 +234,7 @@ function installTerms() {
   window.addEventListener('scroll',close,true);
   window.addEventListener('resize',close);
   document.addEventListener('close',close,true);
+  byId('statusDialog').addEventListener('beforetoggle',close);
   document.addEventListener('language-updated',()=>{close(); populate()});
   const hiddenCheck = new MutationObserver(()=>{
     if (anchor && (!anchor.isConnected || anchor.closest('.hidden,[hidden],details:not([open])'))) close();
