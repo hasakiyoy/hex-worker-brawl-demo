@@ -8,12 +8,13 @@
     <!-- GitHub Pages loads native modules. Pin changed dependencies across cached importers. -->
     
     <script defer src="./peerjs.min.js"></script>
-  <script type="module" crossorigin src="./assets/index-9ojDThoA.js?v=trade1"></script>
+  <script type="module" crossorigin src="./assets/index-9ojDThoA.js?v=table1"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DhpLmLTc.css?v=lobby2">
   <link rel="stylesheet" href="./assets/driver-1.14.0/driver.css">
   <link rel="stylesheet" href="./assets/tutorial.css?v=driver1">
   <link rel="stylesheet" href="./assets/area-feedback.css">
   <link rel="stylesheet" href="./assets/office-help.css?v=trade1">
+  <link rel="stylesheet" href="./assets/table.css?v=1">
 </head>
   <body>
     
@@ -320,6 +321,7 @@
             ><button class="btn btn-primary hidden" id="returnSeat">接回操作</button
             ><button id="autoPlay"></button>
             <button id="chatSwitch" aria-controls="chatDock" class="btn btn-ghost">💬 公屏</button>
+            <button id="openReports" class="btn btn-ghost" popovertarget="roundLog" data-en="Battle log">本局战报</button>
             <button id="battleMore" class="btn btn-ghost" popovertarget="battleMenu">更多</button>
             <div id="battleMenu" popover="auto">
               <button id="records" class="btn btn-ghost">对局历史</button>
@@ -331,17 +333,20 @@
             <div id="deskFlow" hidden></div>
           </div>
         </div>
+        <div id="guideSlot"></div>
+        <aside class="battleSide" popover="auto" id="roundLog" aria-label="本局战报">
+          <div class="log-box">
+            <div class="log-title">
+              <strong data-en="Battle log">本局战报</strong>
+              <button id="filterLog" aria-pressed="false">只看关键</button>
+              <button id="openHistory" data-en="Search history">查历史</button>
+              <button popovertarget="roundLog" popovertargetaction="hide" aria-label="关闭">×</button>
+            </div>
+            <div id="battleLog" role="log"></div>
+          </div>
+        </aside>
         <div class="battlefield">
           <section class="core">
-            <aside class="battleSide">
-              <div id="guideSlot"></div>
-              <div class="log-box">
-                <div class="log-title">
-                  实时战报 <button id="filterLog" aria-pressed="false">只看关键</button>
-                </div>
-                <div id="battleLog" role="log"></div>
-              </div>
-            </aside>
             <div class="tableau">
               <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
               <div id="field"></div>
@@ -417,12 +422,9 @@
           <div class="hand-controls">
             <div class="deskReadout">
               <div class="vitals">
-                <b id="money" tabindex="0"></b>
-                <span class="sanity"><span>心态</span> <strong id="meHp"></strong></span>
-                <span class="armor"
-                  ><span data-en="Shield">护盾</span> <strong id="meShield"></strong
-                ></span>
                 <span class="energy"><span>咖啡因</span> <strong id="meMana"></strong></span>
+                <b id="money" tabindex="0"></b>
+                <span hidden id="meHp"></span><span hidden id="meShield"></span>
               </div>
               <div class="augments-strip" id="meAugmentsStrip"></div>
             </div>

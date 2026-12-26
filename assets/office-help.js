@@ -124,7 +124,7 @@ export function renderChoices(box, key, select, sets, pool, translate) {
   };
 }
 
-const glossary = [
+export const glossary = [
   ['护盾','Shield',/盾|shield|armor/i,
    '甩锅护盾、甩锅盾和护盾是同一数值。每 1 点抵消 1 点普通伤害，余量保留。穿透和加班绕过护盾。BOSS 战第 9 轮起，每轮全员护盾减半，向下取整。',
    'Blame Shield and Shield share one pool. Each point blocks 1 normal damage and carries over. Pierce and Overtime bypass it. From round 9 in Boss mode, all Shield halves each round, rounded down.'],

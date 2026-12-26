@@ -1,0 +1,1019 @@
+/* Use one board. The original seats remain the source of selection actions. */
+#arenaView .ranking,
+#arenaView .vitals > [hidden],
+#arenaView #roundLog:not(:popover-open),
+#arenaView #perkPanel:not(:popover-open),
+#arenaView .hudEffects:empty,
+body.inLesson :is(#openReports, #moReports, #openPerks, .hudEffects) {
+  display: none !important;
+}
+#arenaView:not([data-phone]) :is(.battlefield, .core) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-area: auto;
+  min-height: 0;
+  min-width: 0;
+  gap: 0;
+  margin: 0;
+}
+#arenaView:not([data-phone]) .tableau {
+  grid-area: 1/1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+#arenaView .board {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#arenaView .board .tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#arenaView .tools #openReports,
+#openOffice .moTop #moReports {
+  color: #ace6ff;
+  border-color: #758cb4;
+}
+#arenaView #openReports:before {
+  content: '▤';
+  font-size: 16px;
+  margin-right: 6px;
+}
+#arenaView .tools #deskFlow {
+  order: 1;
+}
+#arenaView .tools #openReports {
+  order: 2;
+}
+#arenaView .tools #battleMore {
+  order: 3;
+}
+#arenaView .tools #deskEffects {
+  order: 4;
+}
+#arenaView #score {
+  white-space: nowrap;
+  gap: 8px;
+}
+#arenaView :is(#roundLog, #perkPanel):popover-open {
+  display: flex !important;
+  flex-direction: column;
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto auto;
+  padding: 0;
+  margin: 0;
+  width: min(408px, 94vw);
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border: 1px solid #9ca5c9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #191f39;
+  color: white;
+  box-shadow: 0 12px 46px #03062199;
+}
+#arenaView #roundLog:popover-open {
+  height: min(65dvh, 670px);
+}
+#arenaView #roundLog .log-box {
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+#arenaView #roundLog .log-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  flex-wrap: wrap;
+}
+#arenaView #roundLog .log-title:before {
+  display: none;
+}
+#roundLog .log-title strong {
+  margin-right: auto;
+}
+#roundLog .log-title button,
+.publicInfo button {
+  cursor: pointer;
+  color: white;
+  font: 700 12px system-ui;
+  background: #363f66;
+  border: 1px solid #65749e;
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+#roundLog .log-title button[aria-pressed='true'],
+#roundLog .log-title button:hover,
+.publicInfo button:hover {
+  color: #182034;
+  background: #dcff58;
+}
+#arenaView #roundLog #battleLog {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+#arenaView #perkPanel .perks {
+  max-height: inherit;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+#perkPanel summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding-bottom: 8px;
+}
+#perkPanel summary:after {
+  content: '×';
+  font-size: 21px;
+  margin-left: auto;
+}
+.hudEffects {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  max-width: min(224px, 18vw);
+}
+#arenaView .hudEffect {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  color: #96ffe9;
+  background: #17374a;
+  border: 1px solid #40897e;
+  border-radius: 8px;
+  font: 800 13px system-ui;
+  padding: 2px 8px;
+  min-height: 32px;
+  white-space: pre;
+}
+#arenaView
+  .hudEffect:is([data-effect='poisonStacks'], [data-effect='nextManaLoss'], [data-effect='debt']) {
+  background: #44263d;
+  color: #ffb3a6;
+  border-color: #98586a;
+}
+#arenaView .hudEffect:hover {
+  border-color: white;
+}
+#arenaView .publicInfo:not([hidden]) {
+  display: block;
+  position: absolute;
+  z-index: 36;
+  top: 12%;
+  box-sizing: border-box;
+  width: min(308px, 95%);
+  max-height: 76%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(140deg, #303d65, #111932 88%);
+  color: #f3f7ff;
+  border: 1px solid #8f9ebe;
+  border-radius: 13px;
+  padding: 13px 14px;
+  box-shadow: 0 7px 20px #05072790;
+  font: 500 13px/1.58 system-ui;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.publicInfo:not([data-pinned]) {
+  pointer-events: none;
+}
+.publicInfo:not([data-pinned]) .hudClose {
+  display: none;
+}
+.publicInfo strong {
+  color: #e0ff76;
+  font-size: 16px;
+  line-height: 28px;
+}
+.publicInfo .hudClose {
+  float: right;
+  font-size: 19px;
+  padding: 0 9px;
+}
+.publicInfo p {
+  margin: 7px 0 0;
+  color: #eceeff;
+}
+.publicInfo .publicVitals {
+  clear: both;
+  color: #8ff5ea;
+  font-weight: 750;
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff33;
+}
+.publicInfo .publicTags {
+  color: #ffd47b;
+}
+.publicInfo .lockDesk {
+  margin-top: 10px;
+  width: 100%;
+}
+#arenaView #moSpace .publicInfo {
+  inset: 4px 5px auto auto;
+  max-height: calc(100% - 9px);
+  padding: 9px 12px;
+}
+#arenaView #field .pawn[data-seat] > i {
+  cursor: help;
+  pointer-events: auto;
+}
+#arenaView #field .pawn .publicFlags {
+  position: absolute;
+  left: 1%;
+  top: 15%;
+  padding: 2px 4px;
+  z-index: 2;
+  background: #16203e;
+  color: #ffe787;
+  font: 800 clamp(10px, 1cqw, 14px) system-ui;
+  border: 1px solid #d19e52;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px #08092080;
+}
+#arenaView #field .pawn.out,
+.moDesk.inspectOnly {
+  pointer-events: auto;
+}
+#arenaView #field .pawn[data-seat].lit:not(.out) > small {
+  box-shadow:
+    0 0 0 2px #dfff5d,
+    0 0 14px 3px #b5ff6290;
+}
+#arenaView #field.pointing .eligible:not(.aim) > small {
+  outline: 2px dashed #bcff94;
+  outline-offset: 1px;
+}
+#arenaView #field .pawn[data-seat].aim > small {
+  outline: 2px solid #ffce52;
+  outline-offset: 1px;
+}
+#arenaView #field .pawn[data-seat]:not([data-chief]) > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#arenaView #field .pawn[data-seat]:not([data-chief]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#arenaView #field .pawn[data-seat]:not([data-chief]) > .seatStats {
+  white-space: nowrap;
+  min-width: 0;
+}
+#arenaView #field .pawn[data-seat] > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+/* Keep both controls on the edges regardless of how many cards are drawn. */
+#arenaView:not([data-phone]) #selfHandArea:not(.hidden) {
+  display: grid;
+  grid-template-columns: clamp(132px, 11vw, 188px) minmax(0, 1fr) clamp(134px, 11.2vw, 190px);
+  gap: 8px;
+  align-items: stretch;
+  padding: 7px;
+  min-width: 0;
+}
+#arenaView:not([data-phone]) #selfHandArea .hand-controls {
+  display: contents;
+}
+#arenaView:not([data-phone]) #selfHandArea .deskReadout {
+  grid-area: 1/1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  overflow: visible;
+  white-space: normal;
+}
+#selfHandArea .vitals {
+  display: grid;
+  gap: 6px;
+}
+#arenaView #selfHandArea .vitals > :is(.energy, #money) {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 9px;
+  border-radius: 9px;
+  color: #ffda77;
+  font-size: 15px;
+  height: 38px;
+  white-space: nowrap;
+}
+#arenaView #selfHandArea .vitals > .energy,
+#arenaView #moWallet > .energy {
+  font-weight: 850;
+  color: #f1eaff;
+  border: 1px solid #ac9bff;
+  background: linear-gradient(140deg, #533e91, #393570);
+  box-shadow: inset 0 1px #fff2;
+}
+#arenaView #selfHandArea .vitals > .energy {
+  height: 48px;
+  font-size: clamp(14px, 1.08vw, 18px);
+}
+#selfHandArea .energy strong {
+  font-size: 1.23em;
+  letter-spacing: -0.03em;
+  margin-left: auto;
+}
+#arenaView .vitals .energy:before,
+#arenaView #moWallet .energy:before {
+  content: '☕';
+  font-size: 1.17em;
+}
+#arenaView .vitals #money:before,
+#arenaView #moWallet .coins:before {
+  content: '◆';
+  width: 1.22em;
+  height: 1.22em;
+  display: inline-grid;
+  place-items: center;
+  color: #7a440f;
+  font: 900 12px/1 system-ui;
+  border-radius: 50%;
+  background: #ffd65e;
+  border: 2px solid #ffae34;
+  box-shadow: inset 0 0 0 1px #fff1a4;
+}
+#arenaView #meAugmentsStrip {
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 72px;
+  overflow: auto;
+  justify-content: flex-start;
+}
+#arenaView #meAugmentsStrip .aug-badge {
+  height: 24px;
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+}
+#arenaView #selfHandArea .hand-buttons {
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  justify-self: stretch;
+  grid-area: 1/3;
+  gap: 5px;
+  overflow: visible;
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+}
+#arenaView #selfHandArea .hand-buttons .btn {
+  flex: 0 0 auto;
+  height: 32px;
+  min-height: 0;
+  font-size: 13px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+#arenaView #selfHandArea .hand-buttons .btn-ghost {
+  background: #262f50;
+  color: #e0e4fb;
+  border-color: #475378;
+}
+#arenaView #selfHandArea .hand-buttons .btn-ghost:enabled:hover {
+  background: #394775;
+}
+#arenaView #selfHandArea .hand-buttons #btnEndTurn {
+  height: 48px;
+  font-size: clamp(16px, 1.3vw, 21px);
+  font-weight: 950;
+  border-radius: 10px;
+  box-shadow: 0 3px #111424;
+  letter-spacing: 0.035em;
+}
+#arenaView #selfHandArea .hand-buttons #btnEndTurn:enabled {
+  background: linear-gradient(110deg, #eaff97, #ceff35);
+  color: #171931;
+  border-color: #f5ffc2;
+}
+#arenaView #selfHandArea .hand-buttons #btnEndTurn:enabled:hover {
+  filter: brightness(1.1);
+}
+#arenaView #selfHandArea .hand-buttons .swapReason {
+  display: none;
+}
+#arenaView #selfHandArea .playTimer {
+  grid-area: 1/1;
+  align-self: start;
+  justify-self: stretch;
+  margin-top: 0;
+}
+#arenaView[data-timed] #selfHandArea .deskReadout {
+  padding-top: 27px;
+}
+#arenaView:not([data-phone]) #handRow {
+  grid-area: 1/2;
+  margin: 0;
+  min-width: 0;
+  align-self: stretch;
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: clamp(5px, 0.65vw, 12px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 3px 4px;
+}
+#arenaView:not([data-phone]) #handRow .card-item[data-fee][data-frame] {
+  min-width: 0;
+  flex: 0 0 clamp(126px, calc((100% - 5 * clamp(5px, 0.65vw, 12px) - 1px) / 6), 226px);
+}
+#arenaView:not([data-phone]) #handRow .card-item:is(:hover, :focus-visible) {
+  transform: none;
+  outline: 2px solid #ecffab;
+  outline-offset: 0;
+}
+#arenaView:not([data-phone]) #handRow:empty {
+  min-height: 156px;
+}
+#arenaView[data-phone] #moWallet {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 100%;
+  white-space: nowrap;
+}
+#arenaView[data-phone] #moWallet > b {
+  display: inline-flex;
+  gap: 4px;
+  height: 29px;
+  padding: 2px 7px;
+  font-size: 13px;
+  align-items: center;
+}
+#arenaView[data-phone] #moWallet > .energy {
+  font-size: 15px;
+}
+#arenaView[data-phone] #moWallet > .coins {
+  color: #ffda77;
+}
+#arenaView[data-phone] #moEnd:enabled {
+  background: linear-gradient(115deg, #edff9b, #cfff35);
+  color: #1b1b29;
+}
+#arenaView[data-phone] #moPlay:enabled {
+  background: #a2ede8;
+  color: #142039;
+}
+#arenaView #openOffice .moTop > :is(button, select) {
+  padding: 0 6px;
+  font-size: 12px;
+  height: 36px;
+  min-width: 0;
+  white-space: nowrap;
+  flex: none;
+}
+#arenaView #openOffice .moTop #moPace {
+  width: 54px;
+  line-height: 1.3;
+  padding: 0 2px;
+}
+#arenaView #openOffice #moTurn {
+  min-width: 0;
+  gap: 6px;
+}
+#arenaView #moTurn:has(.hudEffects:not(:empty)) #moMode {
+  display: none;
+}
+#arenaView #moActor {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#openOffice .hudEffects {
+  max-width: 32vw;
+  flex: 0 1 auto;
+  margin-left: auto;
+  scrollbar-width: none;
+}
+#openOffice .hudEffects .hudEffect {
+  padding: 0 5px;
+  font-size: 12px;
+  min-height: 28px;
+}
+#arenaView[data-phone] #moSpace .moDesk.inspectOnly {
+  cursor: help;
+}
+#arenaView[data-phone] .moDesk .moAvatar {
+  pointer-events: auto;
+}
+#arenaView #moFloor .moDesk.legal:not(.marked) {
+  outline: 2px dashed #ddff64;
+  outline-offset: -2px;
+}
+#arenaView #moFloor .moDesk.marked {
+  outline: 2px solid #ffdb64;
+  outline-offset: -2px;
+}
+@media (max-width: 1100px) {
+  #arenaView .tools > :is(button, select),
+  #arenaView .tools #deskFlow .orderToggle {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  #arenaView #score strong {
+    display: none;
+  }
+  #arenaView #score b {
+    font-size: 12px;
+    padding: 2px 4px;
+  }
+}
+@media (min-width: 761px) {
+  body:not(.working):has(#arenaView:not(.hidden, [data-phone])) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  main:has(#arenaView:not(.hidden, [data-phone])) {
+    min-height: 0;
+    min-width: 0;
+    padding: 5px 10px;
+  }
+  #arenaView:not([data-phone]):not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+  }
+  #arenaView:not([data-phone]) .battlefield {
+    flex: 1 1 0;
+  }
+  #arenaView:not([data-phone]) :is(.hand-area, .board, .spec-bar) {
+    flex: none;
+  }
+}
+@media (max-width: 430px) {
+  #arenaView #openOffice .moTop {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  #arenaView #openOffice .moTop strong {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  #arenaView #openOffice .moTop strong svg {
+    display: none;
+  }
+  #arenaView #openOffice .moTop #mobileChat svg {
+    display: none;
+  }
+  #arenaView #openOffice .moTop button {
+    padding-inline: 5px;
+  }
+  #arenaView #moFloor .moDesks {
+    column-gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  #arenaView #openOffice .moTop strong {
+    display: none;
+  }
+  #arenaView #openOffice .moTop {
+    justify-content: space-between;
+  }
+  #arenaView #openOffice #moTurn {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  #arenaView #moTurn #moMode {
+    display: none;
+  }
+  #arenaView #openOffice .moCommands button {
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 500px) and (min-width: 530px) {
+  #arenaView[data-phone] #moDock {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    padding-top: 4px;
+  }
+  #arenaView #moDock #moCards {
+    flex: 1 1 auto;
+    padding-block: 4px;
+    min-height: 65px;
+  }
+  #arenaView #moDetails:not(:empty) {
+    max-height: 36px;
+  }
+  #arenaView #openOffice .moCommands {
+    padding-top: 0;
+  }
+}
+/* Reserve space for the actual shield and sanity changes on short screens. */
+[data-scene] #arenaView #field button.playedCard .playCopy {
+  font-size: clamp(12px, min(1.65cqw, 4cqh), 22px);
+  max-height: 27cqh;
+  min-width: 0;
+  line-height: 1.15;
+}
+[data-scene] #arenaView #field button.playedCard .playRules {
+  margin: 0;
+}
+[data-scene] #arenaView #field button.playedCard .playOutcome {
+  order: 0;
+}
+[data-scene] #arenaView #field button.playedCard .playRules {
+  order: 9;
+}
+[data-scene] #arenaView #field button.playedCard .playCombo {
+  order: 10;
+}
+@container (max-height:380px) {
+  [data-scene] #arenaView #field button.playedCard .playCopy {
+    font-size: clamp(12px, 4.7cqh, 16px);
+  }
+  [data-scene] #arenaView #field button.playedCard:has(.areaSummary, .playOutcome) .playRules {
+    display: none;
+  }
+}
+#arenaView #moSpace .publicInfo .hudClose {
+  height: 32px;
+  width: 34px;
+  padding: 0;
+  font-size: 19px;
+}
+#arenaView #moSpace .publicInfo .publicVitals {
+  line-height: 1.6;
+}
+#arenaView #moWallet > b {
+  flex: none;
+}
+#arenaView #moWallet > span {
+  min-width: 0;
+  flex: 0 1 auto;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  display: block;
+}
+#arenaView #mobileFlow .orderToggle {
+  padding: 4px 7px;
+}
+@media (max-width: 380px), (max-width: 680px) and (max-height: 500px) {
+  #arenaView #mobileFlow .orderBox {
+    padding-inline: 3px;
+  }
+  #arenaView #mobileFlow .orderToggle span {
+    display: none;
+  }
+  #arenaView #mobileFlow .orderToggle:after {
+    content: '⌄';
+  }
+  #arenaView #mobileFlow .orderToggle[aria-expanded='true']:after {
+    content: '⌃';
+  }
+  #arenaView #mobileFlow .orderToggle {
+    gap: 3px;
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  #arenaView #openOffice #moTurn {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  #arenaView #moTurn #moActor {
+    font-size: 14px;
+  }
+  #openOffice #moTurn .hudEffects {
+    max-width: 26vw;
+  }
+  #openOffice #moTurn .hudEffect {
+    padding: 0 4px;
+  }
+  #arenaView[data-phone] #moWallet > b {
+    padding-inline: 5px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  #arenaView[data-phone] #moWallet > b.energy {
+    font-size: 14px;
+  }
+  #arenaView #openOffice #moActions {
+    gap: 3px;
+  }
+  #arenaView #openOffice #moActions button {
+    min-width: 0;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding: 0 3px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 670px) and (max-width: 760px) {
+  #arenaView #openOffice .moCommands {
+    padding-top: 0;
+  }
+  #arenaView #moDock #moCards {
+    padding-block: 4px;
+  }
+  #arenaView #moDock #moDetails {
+    height: auto;
+    min-height: 22px;
+    max-height: 39px;
+    padding-top: 0;
+  }
+  #arenaView #moDock .moCard {
+    height: 74px;
+  }
+  #arenaView #moDock #moActions button {
+    height: 30px;
+  }
+}
+@media (max-height: 500px) and (max-width: 680px) {
+  #arenaView #openOffice .moTools,
+  #arenaView #openOffice .moCommands {
+    padding-inline: 6px;
+  }
+  #arenaView #openOffice #moActions button {
+    font-size: 10px;
+  }
+  #arenaView #mobileFlow .orderToggle {
+    font-size: 10px;
+  }
+  #arenaView #moTurn #moRound {
+    padding: 2px;
+    font-size: 10px;
+  }
+}
+@container office (max-height:340px) {
+  [data-scene] #arenaView #moFloor button.playedCard.moLast {
+    margin: auto;
+    flex: none;
+    width: 96%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 3px 6px;
+    gap: 6px;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard .playCopy {
+    gap: 0;
+    font-size: 12px;
+    max-height: none;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard .playArt {
+    width: 41px;
+    flex: none;
+    height: 40px;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard .byline {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 14px;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard:has(.areaSummary, .playOutcome) .playRules {
+    display: none;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard .playOutcome {
+    line-height: 1.25;
+    font-size: 12px;
+    padding-inline: 5px;
+    margin: 0;
+  }
+  [data-scene] #arenaView #moFloor .moTeamTitle {
+    line-height: 14px;
+    padding-block: 0;
+    font-size: 11px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk[data-chief] .moScene {
+    height: 32px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk[data-chief] {
+    padding-block: 2px;
+    row-gap: 0;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk[data-chief] .moId {
+    display: none;
+  }
+}
+@container office (max-height:308px) {
+  [data-scene] #arenaView #moFloor {
+    padding-block: 2px;
+    gap: 2px;
+    padding-inline: 5px;
+  }
+  [data-scene] #arenaView #moFloor .moDesks {
+    row-gap: 3px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam {
+    gap: 1px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) {
+    grid-template-columns: 24% minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 0;
+    align-self: center;
+    padding: 1px 2px;
+    min-height: 35px;
+    border-width: 1px;
+    border-radius: 7px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) .moScene {
+    grid-area: 1/1/3/2;
+    align-self: center;
+    height: 26px;
+    width: 100%;
+  }
+  [data-scene] #arenaView #moFloor .moDesk:not([data-chief]) .moScene :is(i, b:not(:empty)),
+  [data-scene] #arenaView #moFloor .moDesk:not([data-chief]) .moScene:before,
+  [data-scene] #arenaView #moFloor .moDesk:not([data-chief]) :is(.moId, .moBar) {
+    display: none;
+  }
+  [data-scene] #arenaView #moFloor .moScene .moAvatar {
+    translate: 0;
+    max-width: 100%;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) .moStats {
+    grid-area: 2/2;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 13px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) .moName {
+    grid-area: 1/2;
+    font-size: 11px;
+    line-height: 14px;
+    padding: 0;
+    min-width: 0;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk .moStatus {
+    grid-column: 1/-1;
+    font-size: 10px;
+    line-height: 12px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk:not([data-chief]) .moStats small {
+    font-size: 10px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk.legal:not(.marked) {
+    background: #3b481d;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesk.marked {
+    background: #6a4622;
+  }
+}
+#arenaView #moSpace .publicInfo.belowSeat {
+  top: auto;
+  bottom: 4px;
+}
+#arenaView #moFloor .compactTags {
+  display: none;
+}
+#arenaView #moSpace #moMenu:not([hidden]) {
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@container office (max-height:270px) {
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk .moStatus {
+    display: none;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk .compactTags:not(:empty) {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    pointer-events: none;
+    font: 800 10px/1.12 system-ui;
+    color: #ffe787;
+    background: #171737f0;
+    padding: 0 1px;
+    border-radius: 2px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) {
+    min-height: 32px;
+    padding-block: 0;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk[data-chief] {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    padding: 1px 4px;
+    gap: 0;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk[data-chief] .moScene {
+    grid-area: 1/1/3/2;
+    height: 32px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk[data-chief] .moBar {
+    display: none;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk[data-chief] .moStats {
+    grid-area: 2/2;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk[data-chief] .moName {
+    grid-area: 1/2;
+    font-size: 12px;
+  }
+  [data-scene] #arenaView #moFloor .moDesks {
+    row-gap: 2px;
+  }
+  [data-scene] #arenaView #moFloor .moTeamTitle {
+    font-size: 10px;
+    line-height: 13px;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard.moLast {
+    padding: 1px 3px;
+    gap: 3px;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard.moLast .playCopy {
+    font-size: 11px;
+  }
+  [data-scene] #arenaView #moFloor button.playedCard.moLast .playTitle {
+    font-size: 12px;
+    line-height: 14px;
+  }
+}
+@container office (max-width:335px) and (max-height:308px) {
+  [data-scene] #arenaView #moFloor .moDesk:not([data-chief]) .moStats .seatHand {
+    display: none;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) .moName {
+    font-size: 10px;
+  }
+}
+#arenaView #field .pawn[data-seat].areaTarget > small {
+  outline: 2px solid #ffdc52;
+  outline-offset: -1px;
+}
+#arenaView .publicInfo:not([hidden]) {
+  user-select: text;
+}
+#arenaView .publicInfo :is(.hudClose, .lockDesk) {
+  touch-action: manipulation;
+}
+#arenaView #moFloor .moDesk:is(.legal, .marked) .moName {
+  line-height: 14px;
+}
+#arenaView #moFloor .moDesk:is(.legal, .marked) .moScene b {
+  pointer-events: none;
+}
+#arenaView #moFloor .moDesk .moStats .seatSanity,
+#arenaView #moFloor .moDesk .moStats .seatShield {
+  flex-shrink: 0;
+}
+/* Keep the mobile dock available when reading reports and the Augment pool. */
+#arenaView[data-phone] :is(#roundLog, #perkPanel):popover-open {
+  width: min(var(--report-width, 94vw), 408px);
+  right: var(--report-right, 10px);
+  max-height: var(--report-height, 56dvh);
+}
+@container office (max-height:242px) {
+  [data-scene] #arenaView #moFloor .moTeamTitle {
+    min-height: 13px;
+    line-height: 13px;
+    height: 14px;
+    padding: 0 4px;
+  }
+  [data-scene] #arenaView #moFloor .moTeamTitle small {
+    font-size: 10px;
+    line-height: 13px;
+  }
+  [data-scene] #arenaView #moFloor .moTeam .moDesks .moDesk:not([data-chief]) {
+    min-height: 31px;
+  }
+}
+#arenaView #phoneEffects button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
