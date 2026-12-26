@@ -8,13 +8,13 @@
     <!-- GitHub Pages loads native modules. Pin changed dependencies across cached importers. -->
     
     <script defer src="./peerjs.min.js"></script>
-  <script type="module" crossorigin src="./assets/index-9ojDThoA.js?v=corners1"></script>
+  <script type="module" crossorigin src="./assets/index-9ojDThoA.js?v=handzone1"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DhpLmLTc.css?v=lobby2">
   <link rel="stylesheet" href="./assets/driver-1.14.0/driver.css">
   <link rel="stylesheet" href="./assets/tutorial.css?v=driver1">
   <link rel="stylesheet" href="./assets/area-feedback.css">
   <link rel="stylesheet" href="./assets/office-help.css?v=trade1">
-  <link rel="stylesheet" href="./assets/table.css?v=corners1">
+  <link rel="stylesheet" href="./assets/table.css?v=handzone1">
 </head>
   <body>
     
@@ -313,9 +313,6 @@
       <!-- ARENA VIEW -->
       <div class="arena hidden" id="arenaView">
         <div class="board">
-          <div class="ownEffects" id="deskSelf">
-            <div class="augments-strip" id="meAugmentsStrip"></div>
-          </div>
           <div id="score"></div>
           <div class="tools">
             <select class="battleSpeed" id="pace" aria-label="战斗倍速"></select>
@@ -332,11 +329,6 @@
               <button id="quit" class="btn btn-ghost">退出对局</button>
             </div>
             <div id="deskFlow" hidden></div>
-          </div>
-          <div class="vitals">
-            <span class="energy"><span>咖啡因</span> <strong id="meMana"></strong></span>
-            <b id="money" tabindex="0"></b>
-            <span hidden id="meHp"></span><span hidden id="meShield"></span>
           </div>
         </div>
         <div id="guideSlot"></div>
@@ -427,10 +419,18 @@
 
         <!-- Hand Cards (Hidden in pure spectator mode) -->
         <div class="hand-area" id="selfHandArea">
+          <div class="handStatus">
+            <div class="ownEffects" id="deskSelf">
+              <div class="augments-strip" id="meAugmentsStrip"></div>
+            </div>
+            <div class="vitals">
+              <span class="energy"><span>咖啡因</span> <strong id="meMana"></strong></span>
+              <b id="money" tabindex="0"></b>
+              <span hidden id="meHp"></span><span hidden id="meShield"></span>
+            </div>
+          </div>
           <div class="hand-controls">
             <div class="hand-buttons">
-              
-              
               <button class="btn btn-ghost" id="props" aria-controls="giftPicker" aria-expanded="false">互动 · 免费</button>
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button
               ><button class="btn btn-ghost" id="swap">弃 1 补 1</button
